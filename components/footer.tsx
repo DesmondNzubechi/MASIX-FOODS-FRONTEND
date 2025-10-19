@@ -1,0 +1,114 @@
+import Link from "next/link"
+import { Facebook, Instagram, Twitter } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+
+export function Footer() {
+  return (
+    <footer className="bg-[#1a1a1a] text-white">
+      <div className="container mx-auto px-4 py-12">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
+          {/* Brand Section */}
+          <div>
+            <div className="flex items-center gap-2 mb-4">
+              <div className="w-10 h-10 bg-accent rounded-lg flex items-center justify-center">
+                <span className="text-white font-bold text-xl">M</span>
+              </div>
+              <span className="font-bold text-xl">
+                Masix <span className="text-accent">Foods</span>
+              </span>
+            </div>
+            <p className="text-sm text-gray-400 leading-relaxed">
+              Premium quality meals delivered to your doorstep with maximum satisfaction guaranteed.
+            </p>
+          </div>
+
+          {/* Explore Links */}
+          <div>
+            <h3 className="font-semibold text-lg mb-4">Explore</h3>
+            <ul className="space-y-2">
+              <li>
+                <Link href="/" className="text-sm text-gray-400 hover:text-accent transition-colors">
+                  Home
+                </Link>
+              </li>
+              <li>
+                <Link href="/meals" className="text-sm text-gray-400 hover:text-accent transition-colors">
+                  Our Meals
+                </Link>
+              </li>
+              <li>
+                <Link href="/how-it-works" className="text-sm text-gray-400 hover:text-accent transition-colors">
+                  How It Works
+                </Link>
+              </li>
+              <li>
+                <Link href="/about" className="text-sm text-gray-400 hover:text-accent transition-colors">
+                  About Us
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          {/* Support Links */}
+          <div>
+            <h3 className="font-semibold text-lg mb-4">Support</h3>
+            <ul className="space-y-2">
+              <li>
+                <Link href="/contact" className="text-sm text-gray-400 hover:text-accent transition-colors">
+                  Contact Us
+                </Link>
+              </li>
+              <li>
+                <Link href="/faq" className="text-sm text-gray-400 hover:text-accent transition-colors">
+                  FAQs
+                </Link>
+              </li>
+              <li>
+                <Link href="/terms" className="text-sm text-gray-400 hover:text-accent transition-colors">
+                  Terms & Conditions
+                </Link>
+              </li>
+              <li>
+                <Link href="/privacy" className="text-sm text-gray-400 hover:text-accent transition-colors">
+                  Privacy Policy
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          {/* Newsletter */}
+          <div>
+            <h3 className="font-semibold text-lg mb-4">Newsletter</h3>
+            <p className="text-sm text-gray-400 mb-4">Subscribe to get special offers and updates</p>
+            <div className="flex gap-2">
+              <Input
+                type="email"
+                placeholder="Your email"
+                className="bg-white/10 border-white/20 text-white placeholder:text-gray-500"
+              />
+              <Button className="bg-accent hover:bg-accent/90 text-white">Subscribe</Button>
+            </div>
+            <div className="flex gap-4 mt-6">
+              <Link href="#" className="text-gray-400 hover:text-accent transition-colors">
+                <Facebook className="w-5 h-5" />
+              </Link>
+              <Link href="#" className="text-gray-400 hover:text-accent transition-colors">
+                <Instagram className="w-5 h-5" />
+              </Link>
+              <Link href="#" className="text-gray-400 hover:text-accent transition-colors">
+                <Twitter className="w-5 h-5" />
+              </Link>
+            </div>
+          </div>
+        </div>
+
+        <div className="border-t border-white/10 mt-8 pt-8 text-center">
+          <p className="text-sm text-gray-400">© 2025 Masix Foods. All rights reserved.</p>
+        </div>
+      </div>
+    </footer>
+  )
+}
+
+export default Footer
