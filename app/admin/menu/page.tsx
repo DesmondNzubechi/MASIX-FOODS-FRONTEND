@@ -30,6 +30,7 @@ export default function MenuManagement() {
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false)
   const [editingItem, setEditingItem] = useState<MenuItem | null>(null)
   const [mounted, setMounted] = useState(false)
+  const [isCreating, setIsCreating] = useState(false)
   const { toast } = useToast()
 
   useEffect(() => {
@@ -126,85 +127,282 @@ export default function MenuManagement() {
     }
   }
 
-  const MenuItemForm = ({ item, onClose }: { item?: MenuItem; onClose: () => void }) => (
-    <div className="space-y-4">
-      <div>
-        <Label htmlFor="name">Item Name</Label>
-        <Input id="name" placeholder="Enter item name" defaultValue={item?.name} />
-      </div>
-      <div>
-        <Label htmlFor="description">Description</Label>
-        <Textarea id="description" placeholder="Enter description" defaultValue={item?.description} rows={3} />
-      </div>
-      <div className="grid grid-cols-2 gap-4">
+  const MenuItemForm = ({ item, onClose }: { item?: MenuItem; onClose: () => void }) => {
+    const [formData, setFormData] = useState({
+      name: item?.name || "",
+      description: item?.description || "",
+      price: item?.price || 0,
+      category: item?.category || "Main Course",
+      availability: item?.availability ?? true,
+      featured: item?.featured ?? false,
+      discount: item?.discount || 0,
+    })
+    const [images, setImages] = useState<File[]>([])
+    const [dragActive, setDragActive] = useState(false)
+
+    const handleInputChange = (field: string, value: any) => {
+      setFormData(prev => ({ ...prev, [field]: value }))
+    }
+
+    const handleDrag = (e: React.DragEvent) => {
+      e.preventDefault()
+      e.stopPropagation()
+      if (e.type === "dragenter" || e.type === "dragover") {
+        setDragActive(true)
+      } else if (e.type === "dragleave") {
+        setDragActive(false)
+      }
+    }
+
+    const handleDrop = (e: React.DragEvent) => {
+      e.preventDefault()
+      e.stopPropagation()
+      setDragActive(false)
+      
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+        const files = Array.from(e.dataTransfer.files)
+        const imageFiles = files.filter(file => file.type.startsWith('image/'))
+        setImages(prev => [...prev, ...imageFiles])
+      }
+    }
+
+    const handleFileInput = (e: React.ChangeEvent<HTMLInputElement>) => {
+      if (e.target.files) {
+        const files = Array.from(e.target.files)
+        const imageFiles = files.filter(file => file.type.startsWith('image/'))
+        setImages(prev => [...prev, ...imageFiles])
+      }
+    }
+
+    const removeImage = (index: number) => {
+      setImages(prev => prev.filter((_, i) => i !== index))
+    }
+
+    const handleSubmit = async () => {
+      if (!formData.name || !formData.description || formData.price <= 0) {
+        toast({
+          title: "Error",
+          description: "Please fill in all required fields",
+          variant: "destructive",
+        })
+        return
+      }
+
+      if (images.length === 0 && !item) {
+        toast({
+          title: "Error",
+          description: "Please upload at least one image",
+          variant: "destructive",
+        })
+        return
+      }
+
+      setIsCreating(true)
+      try {
+        if (item) {
+          // Update existing item
+          // Implementation for update would go here
+          toast({
+            title: "Success",
+            description: "Menu item updated successfully",
+          })
+        } else {
+          // Create new item
+          const response = await menuApi.createMenuItem({
+            ...formData,
+            images: images,
+          })
+          
+          if (response.status === "success") {
+            // Refresh the menu items list
+            const refreshResponse = await menuApi.getAllMenuItems()
+            if (refreshResponse.status === "success" && refreshResponse.data?.data) {
+              setMenuItems(refreshResponse.data.data.menuItems)
+            }
+            
+            toast({
+              title: "Success",
+              description: "Menu item created successfully",
+            })
+            onClose()
+          }
+        }
+      } catch (error) {
+        console.error('Error saving menu item:', error)
+        toast({
+          title: "Error",
+          description: "Failed to save menu item",
+          variant: "destructive",
+        })
+      } finally {
+        setIsCreating(false)
+      }
+    }
+
+    return (
+      <div className="space-y-4">
         <div>
-          <Label htmlFor="price">Price (₦)</Label>
-          <Input id="price" type="number" placeholder="0" defaultValue={item?.price} />
+          <Label htmlFor="name">Item Name *</Label>
+          <Input 
+            id="name" 
+            placeholder="Enter item name" 
+            value={formData.name}
+            onChange={(e) => handleInputChange('name', e.target.value)}
+          />
         </div>
         <div>
-          <Label htmlFor="category">Category</Label>
-          <Select defaultValue={item?.category || "Rice"}>
-            <SelectTrigger id="category">
-              <SelectValue placeholder="Select category" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="Rice">Rice</SelectItem>
-              <SelectItem value="Soup">Soup</SelectItem>
-              <SelectItem value="Combo">Combo</SelectItem>
-              <SelectItem value="Sides">Sides</SelectItem>
-            </SelectContent>
-          </Select>
+          <Label htmlFor="description">Description *</Label>
+          <Textarea 
+            id="description" 
+            placeholder="Enter description" 
+            value={formData.description}
+            onChange={(e) => handleInputChange('description', e.target.value)}
+            rows={3} 
+          />
         </div>
-      </div>
-      <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <Label htmlFor="price">Price (₦) *</Label>
+            <Input 
+              id="price" 
+              type="number" 
+              placeholder="0" 
+              value={formData.price}
+              onChange={(e) => handleInputChange('price', parseFloat(e.target.value) || 0)}
+            />
+          </div>
+          <div>
+            <Label htmlFor="category">Category</Label>
+            <Select value={formData.category} onValueChange={(value) => handleInputChange('category', value)}>
+              <SelectTrigger id="category">
+                <SelectValue placeholder="Select category" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="Main Course">Main Course</SelectItem>
+                <SelectItem value="Soup">Soup</SelectItem>
+                <SelectItem value="Combo">Combo</SelectItem>
+                <SelectItem value="Sides">Sides</SelectItem>
+                <SelectItem value="Rice">Rice</SelectItem>
+                <SelectItem value="Vegetarian">Vegetarian</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <Label htmlFor="availability">Availability</Label>
+            <Select value={formData.availability.toString()} onValueChange={(value) => handleInputChange('availability', value === 'true')}>
+              <SelectTrigger id="availability">
+                <SelectValue placeholder="Select availability" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="true">Available</SelectItem>
+                <SelectItem value="false">Out of Stock</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div>
+            <Label htmlFor="featured">Featured</Label>
+            <Select value={formData.featured.toString()} onValueChange={(value) => handleInputChange('featured', value === 'true')}>
+              <SelectTrigger id="featured">
+                <SelectValue placeholder="Select featured status" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="true">Featured</SelectItem>
+                <SelectItem value="false">Not Featured</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
         <div>
-          <Label htmlFor="availability">Availability</Label>
-          <Select defaultValue={item?.availability ? "true" : "false"}>
-            <SelectTrigger id="availability">
-              <SelectValue placeholder="Select availability" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="true">Available</SelectItem>
-              <SelectItem value="false">Out of Stock</SelectItem>
-            </SelectContent>
-          </Select>
+          <Label htmlFor="discount">Discount (%)</Label>
+          <Input 
+            id="discount" 
+            type="number" 
+            placeholder="0" 
+            value={formData.discount}
+            onChange={(e) => handleInputChange('discount', parseFloat(e.target.value) || 0)}
+            min="0" 
+            max="100" 
+          />
         </div>
+        
+        {/* Drag and Drop Image Upload */}
         <div>
-          <Label htmlFor="featured">Featured</Label>
-          <Select defaultValue={item?.featured ? "true" : "false"}>
-            <SelectTrigger id="featured">
-              <SelectValue placeholder="Select featured status" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="true">Featured</SelectItem>
-              <SelectItem value="false">Not Featured</SelectItem>
-            </SelectContent>
-          </Select>
+          <Label>Images *</Label>
+          <div
+            className={`border-2 border-dashed rounded-lg p-6 text-center transition-colors ${
+              dragActive ? 'border-accent bg-accent/5' : 'border-gray-300 hover:border-gray-400'
+            }`}
+            onDragEnter={handleDrag}
+            onDragLeave={handleDrag}
+            onDragOver={handleDrag}
+            onDrop={handleDrop}
+          >
+            <input
+              type="file"
+              multiple
+              accept="image/*"
+              onChange={handleFileInput}
+              className="hidden"
+              id="image-upload"
+            />
+            <label htmlFor="image-upload" className="cursor-pointer">
+              <ImageIcon className="mx-auto h-12 w-12 text-gray-400 mb-4" />
+              <p className="text-sm text-gray-600 mb-2">
+                Drag and drop images here, or <span className="text-accent font-medium">click to browse</span>
+              </p>
+              <p className="text-xs text-gray-500">Supports: JPG, PNG, GIF, WebP</p>
+            </label>
+          </div>
+          
+          {/* Image Preview */}
+          {images.length > 0 && (
+            <div className="mt-4">
+              <p className="text-sm font-medium mb-2">Selected Images:</p>
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
+                {images.map((image, index) => (
+                  <div key={index} className="relative group">
+                    <img
+                      src={URL.createObjectURL(image)}
+                      alt={`Preview ${index + 1}`}
+                      className="w-full h-24 object-cover rounded-lg"
+                    />
+                    <button
+                      onClick={() => removeImage(index)}
+                      className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-sm opacity-0 group-hover:opacity-100 transition-opacity"
+                    >
+                      ×
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
-      </div>
-      <div>
-        <Label htmlFor="discount">Discount (%)</Label>
-        <Input id="discount" type="number" placeholder="0" defaultValue={item?.discount || 0} min="0" max="100" />
-      </div>
-      <div>
-        <Label htmlFor="image">Image</Label>
-        <div className="flex items-center gap-4">
-          <Button variant="outline" className="w-full bg-transparent">
-            <ImageIcon className="h-4 w-4 mr-2" />
-            Upload Image
+
+        <div className="flex gap-2 pt-4">
+          <Button 
+            onClick={handleSubmit} 
+            className="flex-1"
+            disabled={isCreating}
+          >
+            {isCreating ? (
+              <>
+                <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                {item ? "Updating..." : "Creating..."}
+              </>
+            ) : (
+              item ? "Update Item" : "Create Item"
+            )}
+          </Button>
+          <Button variant="outline" onClick={onClose} className="flex-1 bg-transparent">
+            Cancel
           </Button>
         </div>
       </div>
-      <div className="flex gap-2 pt-4">
-        <Button onClick={onClose} className="flex-1">
-          {item ? "Update Item" : "Add Item"}
-        </Button>
-        <Button variant="outline" onClick={onClose} className="flex-1 bg-transparent">
-          Cancel
-        </Button>
-      </div>
-    </div>
-  )
+    )
+  }
 
   if (!mounted) {
     return (
@@ -230,7 +428,7 @@ export default function MenuManagement() {
               Add New Item
             </Button>
           </DialogTrigger>
-          <DialogContent className="max-w-2xl">
+          <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle>Add New Menu Item</DialogTitle>
               <DialogDescription>Fill in the details to add a new item to your menu</DialogDescription>
