@@ -1,103 +1,66 @@
 "use client"
 
+import { useState, useEffect } from "react"
 import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
-import { Star, ShoppingCart, Plus } from "lucide-react"
+import { Star, ShoppingCart, Plus, Loader2 } from "lucide-react"
 import Image from "next/image"
-import { useState } from "react"
+import Link from "next/link"
+import { menuApi } from "@/lib/api/menu"
+import { MenuItem } from "@/lib/types/menu"
+import { useCart } from "@/lib/cart-context"
+import { useToast } from "@/hooks/use-toast"
 
 export default function MealsPage() {
   const [activeFilter, setActiveFilter] = useState("All Items")
+  const [allMeals, setAllMeals] = useState<MenuItem[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+  const { addItem } = useCart()
+  const { toast } = useToast()
 
-  const allMeals = [
-    {
-      id: 1,
-      name: "Jollof Rice",
-      price: 2500,
-      rating: 4.5,
-      image: "/jollof-rice-in-package.jpg",
-      category: "Rice",
-    },
-    {
-      id: 2,
-      name: "Fried Rice",
-      price: 2800,
-      rating: 4.8,
-      image: "/fried-rice-in-package.jpg",
-      category: "Rice",
-    },
-    {
-      id: 3,
-      name: "Chicken Soup",
-      price: 3200,
-      rating: 4.7,
-      image: "/chicken-soup-in-package.jpg",
-      category: "Soup",
-    },
-    {
-      id: 4,
-      name: "Vegetable Soup",
-      price: 2900,
-      rating: 4.6,
-      image: "/vegetable-soup-in-package.jpg",
-      category: "Soup",
-    },
-    {
-      id: 5,
-      name: "Egusi Soup",
-      price: 3500,
-      rating: 4.9,
-      image: "/egusi-soup-in-package.jpg",
-      category: "Soup",
-    },
-    {
-      id: 6,
-      name: "Ofada Rice",
-      price: 3000,
-      rating: 4.7,
-      image: "/ofada-rice-in-package.jpg",
-      category: "Rice",
-    },
-    {
-      id: 7,
-      name: "Vegetable Fried Rice",
-      price: 2600,
-      rating: 4.5,
-      image: "/vegetable-fried-rice-package.jpg",
-      category: "Veg",
-    },
-    {
-      id: 8,
-      name: "Mixed Vegetable Soup",
-      price: 2700,
-      rating: 4.6,
-      image: "/mixed-veg-soup-package.jpg",
-      category: "Veg",
-    },
-    {
-      id: 9,
-      name: "Rice & Chicken Combo",
-      price: 4500,
-      rating: 4.9,
-      image: "/rice-chicken-combo-package.jpg",
-      category: "Combo",
-    },
-    {
-      id: 10,
-      name: "Soup & Swallow Combo",
-      price: 4200,
-      rating: 4.8,
-      image: "/soup-swallow-combo-package.jpg",
-      category: "Combo",
-    },
-  ]
+  useEffect(() => {
+    const fetchMenuItems = async () => {
+      try {
+        setLoading(true)
+        setError(null)
+        const response = await menuApi.getMenuItems()
+        if (response.status === "success" && response.data?.data) {
+          setAllMeals(response.data.data.menuItems)
+        }
+      } catch (err) {
+        console.error('Error fetching menu items:', err)
+        setError(err instanceof Error ? err.message : 'Failed to load menu items')
+      } finally {
+        setLoading(false)
+      }
+    }
 
-  const filters = ["All Items", "Veg", "Combo", "Soup"]
+    fetchMenuItems()
+  }, [])
 
-  const filteredMeals =
-    activeFilter === "All Items" ? allMeals : allMeals.filter((meal) => meal.category === activeFilter)
+  // Get unique categories for filters
+  const categories = Array.from(new Set(allMeals.map(item => item.category)))
+  const filters = ["All Items", ...categories]
+
+  const filteredMeals = activeFilter === "All Items" 
+    ? allMeals 
+    : allMeals.filter((meal) => meal.category === activeFilter && meal.published && meal.availability)
+
+  const handleAddToCart = (meal: MenuItem) => {
+    addItem({
+      id: meal._id,
+      name: meal.name,
+      price: meal.price,
+      image: meal.images[0] || "/placeholder.svg",
+    })
+    toast({
+      title: "Added to cart",
+      description: `${meal.name} has been added to your cart.`,
+    })
+  }
 
   return (
     <div className="min-h-screen">
@@ -142,45 +105,90 @@ export default function MealsPage() {
       {/* Meals Grid */}
       <section className="py-16 bg-background">
         <div className="container mx-auto px-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {filteredMeals.map((meal) => (
-              <Card key={meal.id} className="overflow-hidden hover:shadow-lg transition-shadow">
-                <div className="relative h-48 bg-secondary">
-                  <Image src={meal.image || "/placeholder.svg"} alt={meal.name} fill className="object-cover" />
-                </div>
-                <CardContent className="p-4">
-                  <div className="flex justify-between items-start mb-2">
-                    <div>
-                      <h3 className="font-semibold text-lg">{meal.name}</h3>
-                      <p className="text-sm text-muted-foreground">{meal.category}</p>
+          {loading ? (
+            <div className="flex justify-center items-center py-12">
+              <Loader2 className="h-8 w-8 animate-spin" />
+              <span className="ml-2">Loading meals...</span>
+            </div>
+          ) : error ? (
+            <div className="text-center py-12">
+              <p className="text-red-600 text-lg mb-4">{error}</p>
+              <Button onClick={() => window.location.reload()} variant="outline">
+                Try Again
+              </Button>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              {filteredMeals.map((meal) => (
+                <Card key={meal._id} className="overflow-hidden hover:shadow-lg transition-shadow">
+                  <Link href={`/menu/${meal._id}`}>
+                    <div className="relative h-48 bg-secondary">
+                      <Image src={meal.images[0] || "/placeholder.svg"} alt={meal.name} fill className="object-cover" />
+                      {meal.discount && meal.discount > 0 && (
+                        <div className="absolute top-2 right-2 bg-red-500 text-white px-2 py-1 rounded-full text-sm font-semibold">
+                          -{meal.discount}%
+                        </div>
+                      )}
                     </div>
-                    <div className="flex items-center gap-1 bg-accent/10 px-2 py-1 rounded">
-                      <Star className="w-4 h-4 fill-accent text-accent" />
-                      <span className="text-sm font-medium">{meal.rating}</span>
+                  </Link>
+                  <CardContent className="p-4">
+                    <div className="flex justify-between items-start mb-2">
+                      <div>
+                        <Link href={`/menu/${meal._id}`}>
+                          <h3 className="font-semibold text-lg hover:text-accent transition-colors">{meal.name}</h3>
+                        </Link>
+                        <p className="text-sm text-muted-foreground">{meal.category}</p>
+                      </div>
+                      <div className="flex items-center gap-1 bg-accent/10 px-2 py-1 rounded">
+                        <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
+                        <span className="text-sm font-medium">{meal.ratings.toFixed(1)}</span>
+                      </div>
                     </div>
-                  </div>
 
-                  <div className="flex justify-between items-center mt-4">
-                    <div>
-                      <p className="text-xs text-muted-foreground">Price</p>
-                      <p className="text-xl font-bold text-accent">₦{meal.price.toLocaleString()}</p>
+                    <div className="flex justify-between items-center mt-4">
+                      <div>
+                        <p className="text-xs text-muted-foreground">Price</p>
+                        {meal.discount && meal.discount > 0 ? (
+                          <div className="flex items-center gap-2">
+                            <p className="text-xl font-bold text-red-600">
+                              ₦{(meal.price * (1 - meal.discount / 100)).toLocaleString()}
+                            </p>
+                            <p className="text-sm text-muted-foreground line-through">
+                              ₦{meal.price.toLocaleString()}
+                            </p>
+                          </div>
+                        ) : (
+                          <p className="text-xl font-bold text-accent">₦{meal.price.toLocaleString()}</p>
+                        )}
+                      </div>
+                      <div className="flex gap-2">
+                        <Button 
+                          size="sm" 
+                          variant="outline" 
+                          className="h-9 w-9 p-0 bg-transparent"
+                          onClick={() => handleAddToCart(meal)}
+                          disabled={!meal.availability}
+                        >
+                          <Plus className="w-4 h-4" />
+                        </Button>
+                        <Button 
+                          size="sm" 
+                          className="bg-accent hover:bg-accent/90 text-white"
+                          onClick={() => handleAddToCart(meal)}
+                          disabled={!meal.availability}
+                        >
+                          <ShoppingCart className="w-4 h-4 mr-2" />
+                          {meal.availability ? 'Add' : 'Out of Stock'}
+                        </Button>
+                      </div>
                     </div>
-                    <div className="flex gap-2">
-                      <Button size="sm" variant="outline" className="h-9 w-9 p-0 bg-transparent">
-                        <Plus className="w-4 h-4" />
-                      </Button>
-                      <Button size="sm" className="bg-accent hover:bg-accent/90 text-white">
-                        <ShoppingCart className="w-4 h-4 mr-2" />
-                        Add
-                      </Button>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          )}
 
-          {filteredMeals.length === 0 && (
+          {!loading && !error && filteredMeals.length === 0 && (
             <div className="text-center py-12">
               <p className="text-muted-foreground text-lg">No meals found in this category</p>
             </div>

@@ -11,13 +11,10 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
-import { Checkbox } from "@/components/ui/checkbox"
 import { Star, ArrowLeft, Plus, Minus } from "lucide-react"
-import { reviews } from "@/lib/menu-data"
 import { useCart } from "@/lib/cart-context"
 import { useToast } from "@/hooks/use-toast"
-import type { MenuItem } from "@/lib/menu-data"
+import type { MenuItem } from "@/lib/types/menu"
 
 export default function MenuDetailClient({ item }: { item: MenuItem }) {
   const [quantity, setQuantity] = useState(1)
@@ -31,14 +28,14 @@ export default function MenuDetailClient({ item }: { item: MenuItem }) {
   const { addItem } = useCart()
   const { toast } = useToast()
 
-  const itemReviews = reviews.filter((r) => r.menuItemId === item.id)
+  const itemReviews = item.reviews || []
 
   const handleAddToCart = () => {
     addItem({
-      id: item.id,
+      id: item._id,
       name: item.name,
       price: item.price,
-      image: item.image,
+      image: item.images[0] || "/placeholder.svg",
       quantity,
       addOns: selectedAddOns.length > 0 ? selectedAddOns : undefined,
       portionSize: portionSize || undefined,
@@ -87,7 +84,7 @@ export default function MenuDetailClient({ item }: { item: MenuItem }) {
                 transition={{ duration: 0.6 }}
               >
                 <div className="relative h-96 lg:h-[500px] w-full rounded-xl overflow-hidden">
-                  <Image src={item.image || "/placeholder.svg"} alt={item.name} fill className="object-cover" />
+                  <Image src={item.images[0] || "/placeholder.svg"} alt={item.name} fill className="object-cover" />
                 </div>
               </motion.div>
 
@@ -106,64 +103,35 @@ export default function MenuDetailClient({ item }: { item: MenuItem }) {
                         <Star
                           key={i}
                           className={`h-5 w-5 ${
-                            i < Math.floor(item.rating) ? "fill-yellow-400 text-yellow-400" : "text-gray-300"
+                            i < Math.floor(item.ratings) ? "fill-yellow-400 text-yellow-400" : "text-gray-300"
                           }`}
                         />
                       ))}
-                      <span className="font-semibold">{item.rating}</span>
+                      <span className="font-semibold">{item.ratings.toFixed(1)}</span>
                     </div>
-                    <span className="text-muted-foreground">({item.reviewCount} reviews)</span>
+                    <span className="text-muted-foreground">({item.numReviews} reviews)</span>
                   </div>
-                  <p className="text-3xl font-bold text-accent mb-4">₦{item.price.toLocaleString()}</p>
+                  <div className="flex items-center gap-2 mb-4">
+                    {item.discount && item.discount > 0 ? (
+                      <>
+                        <p className="text-3xl font-bold text-red-600">₦{(item.price * (1 - item.discount / 100)).toLocaleString()}</p>
+                        <p className="text-xl text-muted-foreground line-through">₦{item.price.toLocaleString()}</p>
+                        <span className="bg-red-500 text-white px-2 py-1 rounded-full text-sm font-semibold">
+                          -{item.discount}% OFF
+                        </span>
+                      </>
+                    ) : (
+                      <p className="text-3xl font-bold text-accent">₦{item.price.toLocaleString()}</p>
+                    )}
+                  </div>
                   <p className="text-muted-foreground leading-relaxed">{item.description}</p>
                 </div>
 
-                {/* Portion Size */}
-                {item.portionSizes && item.portionSizes.length > 0 && (
-                  <div>
-                    <Label className="text-base font-semibold mb-3 block">Portion Size</Label>
-                    <RadioGroup value={portionSize} onValueChange={setPortionSize}>
-                      <div className="flex flex-wrap gap-3">
-                        {item.portionSizes.map((size) => (
-                          <div key={size} className="flex items-center">
-                            <RadioGroupItem value={size} id={size} className="peer sr-only" />
-                            <Label
-                              htmlFor={size}
-                              className="flex items-center justify-center px-6 py-2 rounded-lg border-2 cursor-pointer peer-data-[state=checked]:border-accent peer-data-[state=checked]:bg-accent/10 hover:border-accent/50 transition-colors"
-                            >
-                              {size}
-                            </Label>
-                          </div>
-                        ))}
-                      </div>
-                    </RadioGroup>
-                  </div>
-                )}
-
-                {/* Add-ons */}
-                {item.addOns && item.addOns.length > 0 && (
-                  <div>
-                    <Label className="text-base font-semibold mb-3 block">Add-ons</Label>
-                    <div className="space-y-3">
-                      {item.addOns.map((addOn) => (
-                        <div key={addOn} className="flex items-center space-x-2">
-                          <Checkbox
-                            id={addOn}
-                            checked={selectedAddOns.includes(addOn)}
-                            onCheckedChange={(checked) => {
-                              if (checked) {
-                                setSelectedAddOns([...selectedAddOns, addOn])
-                              } else {
-                                setSelectedAddOns(selectedAddOns.filter((a) => a !== addOn))
-                              }
-                            }}
-                          />
-                          <Label htmlFor={addOn} className="cursor-pointer">
-                            {addOn}
-                          </Label>
-                        </div>
-                      ))}
-                    </div>
+                {/* Availability Status */}
+                {!item.availability && (
+                  <div className="bg-red-50 border border-red-200 rounded-lg p-4">
+                    <p className="text-red-600 font-semibold">Currently Out of Stock</p>
+                    <p className="text-red-500 text-sm">This item is temporarily unavailable.</p>
                   </div>
                 )}
 
@@ -188,17 +156,34 @@ export default function MenuDetailClient({ item }: { item: MenuItem }) {
                       variant="ghost"
                       size="icon"
                       onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                      disabled={quantity <= 1}
+                      disabled={quantity <= 1 || !item.availability}
                     >
                       <Minus className="h-4 w-4" />
                     </Button>
                     <span className="text-lg font-semibold w-12 text-center">{quantity}</span>
-                    <Button variant="ghost" size="icon" onClick={() => setQuantity(quantity + 1)}>
+                    <Button 
+                      variant="ghost" 
+                      size="icon" 
+                      onClick={() => setQuantity(quantity + 1)}
+                      disabled={!item.availability}
+                    >
                       <Plus className="h-4 w-4" />
                     </Button>
                   </div>
-                  <Button onClick={handleAddToCart} className="flex-1 bg-accent hover:bg-accent/90 text-lg py-6">
-                    Add to Cart - ₦{(item.price * quantity).toLocaleString()}
+                  <Button 
+                    onClick={handleAddToCart} 
+                    className="flex-1 bg-accent hover:bg-accent/90 text-lg py-6"
+                    disabled={!item.availability}
+                  >
+                    {item.availability ? (
+                      <>
+                        Add to Cart - ₦{((item.discount && item.discount > 0 
+                          ? item.price * (1 - item.discount / 100) 
+                          : item.price) * quantity).toLocaleString()}
+                      </>
+                    ) : (
+                      'Out of Stock'
+                    )}
                   </Button>
                 </div>
               </motion.div>
@@ -221,67 +206,70 @@ export default function MenuDetailClient({ item }: { item: MenuItem }) {
               <div className="mb-8 p-6 bg-card rounded-xl">
                 <div className="flex items-center gap-6">
                   <div className="text-center">
-                    <div className="text-5xl font-bold text-accent mb-2">{item.rating}</div>
+                    <div className="text-5xl font-bold text-accent mb-2">{item.ratings.toFixed(1)}</div>
                     <div className="flex items-center gap-1 mb-1">
                       {[...Array(5)].map((_, i) => (
                         <Star
                           key={i}
                           className={`h-5 w-5 ${
-                            i < Math.floor(item.rating) ? "fill-yellow-400 text-yellow-400" : "text-gray-300"
+                            i < Math.floor(item.ratings) ? "fill-yellow-400 text-yellow-400" : "text-gray-300"
                           }`}
                         />
                       ))}
                     </div>
-                    <div className="text-sm text-muted-foreground">{item.reviewCount} reviews</div>
+                    <div className="text-sm text-muted-foreground">{item.numReviews} reviews</div>
                   </div>
                 </div>
               </div>
 
               {/* Review List */}
               <div className="space-y-6 mb-12">
-                {itemReviews.map((review, index) => (
-                  <motion.div
-                    key={review.id}
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.6, delay: index * 0.1 }}
-                  >
-                    <Card>
-                      <CardContent className="p-6">
-                        <div className="flex items-start gap-4">
-                          <div className="relative h-12 w-12 rounded-full overflow-hidden flex-shrink-0">
-                            <Image
-                              src={review.userAvatar || "/placeholder.svg"}
-                              alt={review.userName}
-                              fill
-                              className="object-cover"
-                            />
-                          </div>
-                          <div className="flex-1">
-                            <div className="flex items-center justify-between mb-2">
-                              <h4 className="font-semibold">{review.userName}</h4>
-                              <span className="text-sm text-muted-foreground">
-                                {new Date(review.date).toLocaleDateString()}
+                {itemReviews.length > 0 ? (
+                  itemReviews.map((review, index) => (
+                    <motion.div
+                      key={review._id}
+                      initial={{ opacity: 0, y: 20 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={{ once: true }}
+                      transition={{ duration: 0.6, delay: index * 0.1 }}
+                    >
+                      <Card>
+                        <CardContent className="p-6">
+                            <div className="flex items-start gap-4">
+                            <div className="relative h-12 w-12 rounded-full overflow-hidden flex-shrink-0 bg-primary/10 flex items-center justify-center">
+                              <span className="text-primary font-semibold text-lg">
+                                {review.name.charAt(0).toUpperCase()}
                               </span>
                             </div>
-                            <div className="flex items-center gap-1 mb-3">
-                              {[...Array(5)].map((_, i) => (
-                                <Star
-                                  key={i}
-                                  className={`h-4 w-4 ${
-                                    i < review.rating ? "fill-yellow-400 text-yellow-400" : "text-gray-300"
-                                  }`}
-                                />
-                              ))}
+                            <div className="flex-1">
+                              <div className="flex items-center justify-between mb-2">
+                                <h4 className="font-semibold">{review.name}</h4>
+                                <span className="text-sm text-muted-foreground">
+                                  {new Date(review.createdAt || new Date()).toLocaleDateString()}
+                                </span>
+                              </div>
+                              <div className="flex items-center gap-1 mb-3">
+                                {[...Array(5)].map((_, i) => (
+                                  <Star
+                                    key={i}
+                                    className={`h-4 w-4 ${
+                                      i < review.rating ? "fill-yellow-400 text-yellow-400" : "text-gray-300"
+                                    }`}
+                                  />
+                                ))}
+                              </div>
+                              <p className="text-muted-foreground leading-relaxed">{review.comment}</p>
                             </div>
-                            <p className="text-muted-foreground leading-relaxed">{review.comment}</p>
                           </div>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  </motion.div>
-                ))}
+                        </CardContent>
+                      </Card>
+                    </motion.div>
+                  ))
+                ) : (
+                  <div className="text-center py-8">
+                    <p className="text-muted-foreground">No reviews yet. Be the first to review this item!</p>
+                  </div>
+                )}
               </div>
 
               {/* Write a Review Form */}

@@ -1,61 +1,57 @@
+"use client"
+
+import { useState, useEffect } from "react"
 import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
-import { Star, ShoppingCart, Plus } from "lucide-react"
+import { Star, ShoppingCart, Plus, Loader2 } from "lucide-react"
 import Image from "next/image"
+import Link from "next/link"
+import { menuApi } from "@/lib/api/menu"
+import { MenuItem } from "@/lib/types/menu"
+import { useCart } from "@/lib/cart-context"
+import { useToast } from "@/hooks/use-toast"
 
 export default function HomePage() {
-  const signatureMeals = [
-    {
-      id: 1,
-      name: "Jollof Rice",
-      price: 2500,
-      rating: 4.5,
-      image: "/jollof-rice-in-package.jpg",
-      category: "Rice",
-    },
-    {
-      id: 2,
-      name: "Fried Rice",
-      price: 2800,
-      rating: 4.8,
-      image: "/fried-rice-in-package.jpg",
-      category: "Rice",
-    },
-    {
-      id: 3,
-      name: "Chicken Soup",
-      price: 3200,
-      rating: 4.7,
-      image: "/chicken-soup-in-package.jpg",
-      category: "Soup",
-    },
-    {
-      id: 4,
-      name: "Vegetable Soup",
-      price: 2900,
-      rating: 4.6,
-      image: "/vegetable-soup-in-package.jpg",
-      category: "Soup",
-    },
-    {
-      id: 5,
-      name: "Egusi Soup",
-      price: 3500,
-      rating: 4.9,
-      image: "/egusi-soup-in-package.jpg",
-      category: "Soup",
-    },
-    {
-      id: 6,
-      name: "Ofada Rice",
-      price: 3000,
-      rating: 4.7,
-      image: "/ofada-rice-in-package.jpg",
-      category: "Rice",
-    },
-  ]
+  const [featuredItems, setFeaturedItems] = useState<MenuItem[]>([])
+  const [loading, setLoading] = useState(true)
+  const { addItem } = useCart()
+  const { toast } = useToast()
+
+  useEffect(() => {
+    const fetchFeaturedItems = async () => {
+      try { 
+        setLoading(true)
+        const response = await menuApi.getFeaturedMenuItems()
+        if (response.status === "success" && response?.data?.data) {
+          const items = Array.isArray(response.data.data) 
+            ? response.data.data 
+            : response.data.data.menuItems || []
+          setFeaturedItems(items.slice(0, 6)) // Show only first 6 items
+        }
+      } catch (error) {
+        console.error('Error fetching featured items:', error)
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    fetchFeaturedItems()
+  }, [])
+
+  const handleAddToCart = (item: MenuItem) => {
+    addItem({
+      id: item._id,
+      name: item.name,
+      price: item.price,
+      image: item.images[0] || "/placeholder.svg",
+    })
+    toast({
+      title: "Added to cart",
+      description: `${item.name} has been added to your cart.`,
+    })
+  }
 
   const howItWorksSteps = [
     {
@@ -144,16 +140,20 @@ export default function HomePage() {
                 passion.
               </p>
               <div className="flex flex-wrap gap-4">
-                <Button size="lg" className="bg-accent hover:bg-accent/90 text-white">
-                  Order Now
-                </Button>
-                <Button
-                  size="lg"
-                  variant="outline"
-                  className="border-white text-white hover:bg-white hover:text-primary bg-transparent"
-                >
-                  View Menu
-                </Button>
+                <Link href="/menu">
+                  <Button size="lg" className="bg-accent hover:bg-accent/90 text-white">
+                    Order Now
+                  </Button>
+                </Link>
+                <Link href="/menu">
+                  <Button
+                    size="lg"
+                    variant="outline"
+                    className="border-white text-white hover:bg-white hover:text-primary bg-transparent"
+                  >
+                    View Menu
+                  </Button>
+                </Link>
               </div>
             </div>
 
@@ -176,48 +176,88 @@ export default function HomePage() {
               </h2>
               <p className="text-muted-foreground">Handpicked meals for your delight</p>
             </div>
-            <Button variant="link" className="text-accent">
-              View All →
-            </Button>
+            <Link href="/menu">
+              <Button variant="link" className="text-accent">
+                View All →
+              </Button>
+            </Link>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {signatureMeals.map((meal) => (
-              <Card key={meal.id} className="overflow-hidden hover:shadow-lg transition-shadow">
-                <div className="relative h-48 bg-secondary">
-                  <Image src={meal.image || "/placeholder.svg"} alt={meal.name} fill className="object-cover" />
-                </div>
-                <CardContent className="p-4">
-                  <div className="flex justify-between items-start mb-2">
-                    <div>
-                      <h3 className="font-semibold text-lg">{meal.name}</h3>
-                      <p className="text-sm text-muted-foreground">{meal.category}</p>
+          {loading ? (
+            <div className="flex justify-center items-center py-12">
+              <Loader2 className="h-8 w-8 animate-spin" />
+              <span className="ml-2">Loading featured meals...</span>
+            </div> 
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              {featuredItems.map((meal) => (
+                <Card key={meal._id} className="overflow-hidden hover:shadow-lg transition-shadow">
+                  <Link href={`/menu/${meal._id}`}>
+                    <div className="relative h-48 bg-secondary">
+                      <Image src={meal.images[0] || "/placeholder.svg"} alt={meal.name} fill className="object-cover" />
+                      {meal.discount && meal.discount > 0 && (
+                        <div className="absolute top-2 right-2 bg-red-500 text-white px-2 py-1 rounded-full text-sm font-semibold">
+                          -{meal.discount}%
+                        </div>
+                      )}
                     </div>
-                    <div className="flex items-center gap-1 bg-accent/10 px-2 py-1 rounded">
-                      <Star className="w-4 h-4 fill-accent text-accent" />
-                      <span className="text-sm font-medium">{meal.rating}</span>
+                  </Link>
+                  <CardContent className="p-4">
+                    <div className="flex justify-between items-start mb-2">
+                      <div>
+                        <Link href={`/menu/${meal._id}`}>
+                          <h3 className="font-semibold text-lg hover:text-accent transition-colors">{meal.name}</h3>
+                        </Link>
+                        <p className="text-sm text-muted-foreground">{meal.category}</p>
+                      </div>
+                      <div className="flex items-center gap-1 bg-accent/10 px-2 py-1 rounded">
+                        <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
+                        <span className="text-sm font-medium">{meal.ratings.toFixed(1)}</span>
+                      </div>
                     </div>
-                  </div>
 
-                  <div className="flex justify-between items-center mt-4">
-                    <div>
-                      <p className="text-xs text-muted-foreground">Price</p>
-                      <p className="text-xl font-bold text-accent">₦{meal.price.toLocaleString()}</p>
+                    <div className="flex justify-between items-center mt-4">
+                      <div>
+                        <p className="text-xs text-muted-foreground">Price</p>
+                        {meal.discount && meal.discount > 0 ? (
+                          <div className="flex items-center gap-2">
+                            <p className="text-xl font-bold text-red-600">
+                              ₦{(meal.price * (1 - meal.discount / 100)).toLocaleString()}
+                            </p>
+                            <p className="text-sm text-muted-foreground line-through">
+                              ₦{meal.price.toLocaleString()}
+                            </p>
+                          </div>
+                        ) : (
+                          <p className="text-xl font-bold text-accent">₦{meal.price.toLocaleString()}</p>
+                        )}
+                      </div>
+                      <div className="flex gap-2">
+                        <Button 
+                          size="sm" 
+                          variant="outline" 
+                          className="h-9 w-9 p-0 bg-transparent"
+                          onClick={() => handleAddToCart(meal)}
+                          disabled={!meal.availability}
+                        >
+                          <Plus className="w-4 h-4" />
+                        </Button>
+                        <Button 
+                          size="sm" 
+                          className="bg-accent hover:bg-accent/90 text-white"
+                          onClick={() => handleAddToCart(meal)}
+                          disabled={!meal.availability}
+                        >
+                          <ShoppingCart className="w-4 h-4 mr-2" />
+                          {meal.availability ? 'Add' : 'Out of Stock'}
+                        </Button>
+                      </div>
                     </div>
-                    <div className="flex gap-2">
-                      <Button size="sm" variant="outline" className="h-9 w-9 p-0 bg-transparent">
-                        <Plus className="w-4 h-4" />
-                      </Button>
-                      <Button size="sm" className="bg-accent hover:bg-accent/90 text-white">
-                        <ShoppingCart className="w-4 h-4 mr-2" />
-                        Add
-                      </Button>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
@@ -370,9 +410,11 @@ export default function HomePage() {
                 Join thousands of satisfied customers who trust Masix Foods for their daily meals. Experience the
                 difference of premium quality food delivered with care.
               </p>
-              <Button size="lg" className="bg-accent hover:bg-accent/90 text-white">
-                Order Now
-              </Button>
+              <Link href="/menu">
+                <Button size="lg" className="bg-accent hover:bg-accent/90 text-white">
+                  Order Now
+                </Button>
+              </Link>
             </div>
 
             <div className="relative">

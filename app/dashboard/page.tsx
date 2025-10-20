@@ -5,28 +5,32 @@ import { Package, Heart, MapPin, User, ArrowRight, Clock, CheckCircle } from "lu
 import Link from "next/link"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
+import { useAuth } from "@/lib/auth-context"
+import { useEffect } from "react"
+import { useRouter } from "next/navigation"
 
-const stats = [
+// Dynamic stats based on user data
+const getStats = (user: any) => [
   {
     title: "Total Orders",
-    value: "24",
+    value: "24", // This would come from API in real implementation
     icon: Package,
     color: "text-primary",
     bgColor: "bg-primary/10",
   },
   {
     title: "Favorite Meals",
-    value: "12",
+    value: "12", // This would come from API in real implementation
     icon: Heart,
     color: "text-accent",
     bgColor: "bg-accent/10",
   },
   {
-    title: "Saved Addresses",
-    value: "3",
-    icon: MapPin,
-    color: "text-chart-2",
-    bgColor: "bg-chart-2/10",
+    title: "Account Status",
+    value: user?.isEmailVerified ? "Verified" : "Pending",
+    icon: user?.isEmailVerified ? CheckCircle : Clock,
+    color: user?.isEmailVerified ? "text-green-600" : "text-yellow-600",
+    bgColor: user?.isEmailVerified ? "bg-green-100" : "bg-yellow-100",
   },
 ]
 
@@ -79,12 +83,124 @@ const recentOrders = [
 ]
 
 export default function DashboardPage() {
+  const { user, isAuthenticated, isLoading } = useAuth()
+  const router = useRouter()
+
+  // Redirect to login if not authenticated
+  useEffect(() => {
+    if (!isLoading && !isAuthenticated) {
+      router.push('/auth/login')
+    }
+  }, [isAuthenticated, isLoading, router])
+
+  // Show loading state
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-[400px]">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+      </div>
+    )
+  }
+
+  // Don't render anything if not authenticated (will redirect)
+  if (!isAuthenticated) {
+    return null
+  }
+
+  // Get user's first name for greeting
+  const firstName = user?.fullName?.split(' ')[0] || 'User'
+  const currentHour = new Date().getHours()
+  const greeting = currentHour < 12 ? 'Good morning' : currentHour < 18 ? 'Good afternoon' : 'Good evening'
+
   return (
     <div className="space-y-8">
       {/* Welcome Section */}
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-        <h1 className="text-3xl font-bold text-foreground mb-2">Welcome back, John!</h1>
-        <p className="text-muted-foreground">Here's what's happening with your account today.</p>
+        <h1 className="text-3xl font-bold text-foreground mb-2">
+          {greeting}, {firstName}!
+        </h1>
+        <p className="text-muted-foreground">
+          Welcome back to your Masix Foods dashboard. Here's what's happening with your account today.
+        </p>
+      </motion.div>
+
+      {/* Email Verification Alert */}
+      {user && !user.isEmailVerified && (
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.03 }}
+        >
+          <Card className="border-yellow-200 bg-yellow-50">
+            <CardContent className="p-6">
+              <div className="flex items-start gap-4">
+                <div className="w-10 h-10 bg-yellow-100 rounded-full flex items-center justify-center">
+                  <Clock className="h-5 w-5 text-yellow-600" />
+                </div>
+                <div className="flex-1">
+                  <h3 className="font-semibold text-yellow-800 mb-1">Email Verification Required</h3>
+                  <p className="text-yellow-700 text-sm mb-3">
+                    Please verify your email address to access all features and receive order updates.
+                  </p>
+                  <Button size="sm" className="bg-yellow-600 hover:bg-yellow-700 text-white">
+                    Resend Verification Email
+                  </Button>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </motion.div>
+      )}
+
+      {/* User Profile Card */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.05 }}
+      >
+        <Card>
+          <CardContent className="p-6">
+            <div className="flex items-center gap-4">
+              <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center">
+                <User className="h-8 w-8 text-primary" />
+              </div>
+              <div className="flex-1">
+                <h2 className="text-xl font-semibold text-foreground">{user?.fullName}</h2>
+                <p className="text-muted-foreground">{user?.email}</p>
+                <div className="flex items-center gap-2 mt-2">
+                  <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${
+                    user?.isEmailVerified 
+                      ? 'bg-green-100 text-green-700' 
+                      : 'bg-yellow-100 text-yellow-700'
+                  }`}>
+                    {user?.isEmailVerified ? (
+                      <>
+                        <CheckCircle className="h-3 w-3" />
+                        Email Verified
+                      </>
+                    ) : (
+                      <>
+                        <Clock className="h-3 w-3" />
+                        Email Pending
+                      </>
+                    )}
+                  </span>
+                  {user?.role === 'admin' && (
+                    <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium bg-purple-100 text-purple-700">
+                      <User className="h-3 w-3" />
+                      Admin
+                    </span>
+                  )}
+                </div>
+              </div>
+              <Link href="/dashboard/profile">
+                <Button variant="outline" size="sm">
+                  Edit Profile
+                </Button>
+              </Link>
+            </div>
+          </CardContent>
+        </Card>
       </motion.div>
 
       {/* Stats Grid */}
@@ -94,7 +210,7 @@ export default function DashboardPage() {
         transition={{ delay: 0.1 }}
         className="grid grid-cols-1 md:grid-cols-3 gap-6"
       >
-        {stats.map((stat, index) => {
+        {getStats(user).map((stat, index) => {
           const Icon = stat.icon
           return (
             <Card key={index}>
@@ -147,7 +263,9 @@ export default function DashboardPage() {
       {/* Recent Orders */}
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-xl font-semibold text-foreground">Recent Orders</h2>
+          <h2 className="text-xl font-semibold text-foreground">
+            {firstName}'s Recent Orders
+          </h2>
           <Link href="/dashboard/orders">
             <Button variant="ghost" size="sm">
               View All

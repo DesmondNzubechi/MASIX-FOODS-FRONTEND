@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useMemo } from "react"
+import { useState, useEffect, useMemo } from "react"
 import { motion } from "framer-motion"
 import Image from "next/image"
 import Link from "next/link"
@@ -10,33 +10,86 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Card, CardContent, CardFooter } from "@/components/ui/card"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Search, Star, Plus } from "lucide-react"
-import { menuItems } from "@/lib/menu-data"
+import { Search, Star, Plus, Loader2 } from "lucide-react"
+import { menuApi } from "@/lib/api/menu"
+import { MenuItem, MenuFilters } from "@/lib/types/menu"
 import { useCart } from "@/lib/cart-context"
 import { useToast } from "@/hooks/use-toast"
 
 export default function MenuPage() {
   const [searchQuery, setSearchQuery] = useState("")
   const [categoryFilter, setCategoryFilter] = useState<string>("all")
+  const [menuItems, setMenuItems] = useState<MenuItem[]>([])
+  const [featuredItems, setFeaturedItems] = useState<MenuItem[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
   const { addItem } = useCart()
   const { toast } = useToast()
 
+  // Fetch menu items on component mount
+  useEffect(() => {
+    const fetchMenuData = async () => {
+      try {
+        setLoading(true)
+        setError(null)
+
+        // Fetch all menu items and featured items in parallel
+        const [menuResponse, featuredResponse] = await Promise.all([
+          menuApi.getMenuItems(),
+          menuApi.getFeaturedMenuItems()
+        ])
+
+        if (menuResponse.status === "success" && menuResponse.data?.data) {
+          setMenuItems(menuResponse.data.data)
+        } else {
+          setMenuItems([])
+        }
+
+        if (featuredResponse.status === "success" && featuredResponse.data?.data) {
+          setFeaturedItems(featuredResponse.data.data)
+        } else {
+          setFeaturedItems([])
+        }
+      } catch (err) {
+        console.error('Error fetching menu data:', err)
+        setError(err instanceof Error ? err.message : 'Failed to load menu items')
+        // Set empty arrays as fallback
+        setMenuItems([])
+        setFeaturedItems([])
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    fetchMenuData()
+  }, [])
+
+  // Filter menu items based on search and category
   const filteredItems = useMemo(() => {
+    if (!Array.isArray(menuItems) || menuItems.length === 0) return []
+    
     return menuItems.filter((item) => {
-      const matchesSearch = item.name.toLowerCase().includes(searchQuery.toLowerCase())
+      const matchesSearch = item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                           item.description.toLowerCase().includes(searchQuery.toLowerCase())
       const matchesCategory = categoryFilter === "all" || item.category === categoryFilter
-      return matchesSearch && matchesCategory
+      return matchesSearch && matchesCategory && item.published && item.availability
     })
-  }, [searchQuery, categoryFilter])
+  }, [menuItems, searchQuery, categoryFilter])
 
-  const featuredItems = menuItems.filter((item) => item.featured)
+  // Get unique categories for filter dropdown
+  const categories = useMemo(() => {
+    if (!Array.isArray(menuItems) || menuItems.length === 0) return []
+    
+    const uniqueCategories = Array.from(new Set(menuItems.map(item => item.category)))
+    return uniqueCategories.sort()
+  }, [menuItems])
 
-  const handleAddToCart = (item: (typeof menuItems)[0]) => {
+  const handleAddToCart = (item: MenuItem) => {
     addItem({
-      id: item.id,
+      id: item._id,
       name: item.name,
       price: item.price,
-      image: item.image,
+      image: item.images[0] || "/placeholder.svg",
     })
     toast({
       title: "Added to cart",
@@ -67,7 +120,7 @@ export default function MenuPage() {
         </section>
 
         {/* Featured Section */}
-        {featuredItems.length > 0 && (
+        {featuredItems && featuredItems.length > 0 && (
           <section className="py-12 bg-secondary/30">
             <div className="container mx-auto px-4">
               <motion.div
@@ -80,17 +133,17 @@ export default function MenuPage() {
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                   {featuredItems.map((item, index) => (
                     <motion.div
-                      key={item.id}
+                      key={item._id}
                       initial={{ opacity: 0, y: 20 }}
                       whileInView={{ opacity: 1, y: 0 }}
                       viewport={{ once: true }}
                       transition={{ duration: 0.6, delay: index * 0.1 }}
                     >
                       <Card className="overflow-hidden hover:shadow-lg transition-shadow">
-                        <Link href={`/menu/${item.id}`}>
+                        <Link href={`/menu/${item._id}`}>
                           <div className="relative h-48 w-full">
                             <Image
-                              src={item.image || "/placeholder.svg"}
+                              src={item.images[0] || "/placeholder.svg"}
                               alt={item.name}
                               fill
                               className="object-cover"
@@ -98,10 +151,15 @@ export default function MenuPage() {
                             <div className="absolute top-2 right-2 bg-accent text-white px-3 py-1 rounded-full text-sm font-semibold">
                               Featured
                             </div>
+                            {item.discount && item.discount > 0 && (
+                              <div className="absolute top-2 left-2 bg-red-500 text-white px-2 py-1 rounded-full text-sm font-semibold">
+                                -{item.discount}%
+                              </div>
+                            )}
                           </div>
                         </Link>
                         <CardContent className="p-4">
-                          <Link href={`/menu/${item.id}`}>
+                          <Link href={`/menu/${item._id}`}>
                             <h3 className="font-semibold text-lg mb-2 hover:text-accent transition-colors">
                               {item.name}
                             </h3>
@@ -110,18 +168,35 @@ export default function MenuPage() {
                           <div className="flex items-center gap-2 mb-3">
                             <div className="flex items-center gap-1">
                               <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
-                              <span className="text-sm font-medium">{item.rating}</span>
+                              <span className="text-sm font-medium">{item.ratings.toFixed(1)}</span>
                             </div>
-                            <span className="text-sm text-muted-foreground">({item.reviewCount} reviews)</span>
+                            <span className="text-sm text-muted-foreground">({item.numReviews} reviews)</span>
                           </div>
                           <div className="flex items-center justify-between">
-                            <span className="text-xl font-bold text-accent">₦{item.price.toLocaleString()}</span>
+                            <div className="flex items-center gap-2">
+                              {item.discount && item.discount > 0 ? (
+                                <>
+                                  <span className="text-lg font-bold text-red-600">
+                                    ₦{(item.price * (1 - item.discount / 100)).toLocaleString()}
+                                  </span>
+                                  <span className="text-sm text-muted-foreground line-through">
+                                    ₦{item.price.toLocaleString()}
+                                  </span>
+                                </>
+                              ) : (
+                                <span className="text-xl font-bold text-accent">₦{item.price.toLocaleString()}</span>
+                              )}
+                            </div>
                           </div>
                         </CardContent>
                         <CardFooter className="p-4 pt-0">
-                          <Button onClick={() => handleAddToCart(item)} className="w-full bg-accent hover:bg-accent/90">
+                          <Button 
+                            onClick={() => handleAddToCart(item)} 
+                            className="w-full bg-accent hover:bg-accent/90"
+                            disabled={!item.availability}
+                          >
                             <Plus className="h-4 w-4 mr-2" />
-                            Add to Cart
+                            {item.availability ? 'Add to Cart' : 'Out of Stock'}
                           </Button>
                         </CardFooter>
                       </Card>
@@ -160,10 +235,11 @@ export default function MenuPage() {
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">All Categories</SelectItem>
-                    <SelectItem value="rice">Rice</SelectItem>
-                    <SelectItem value="soup">Soup</SelectItem>
-                    <SelectItem value="combo">Combo</SelectItem>
-                    <SelectItem value="veg">Vegetarian</SelectItem>
+                    {categories && categories.map((category) => (
+                      <SelectItem key={category} value={category}>
+                        {category}
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               </div>
@@ -177,29 +253,47 @@ export default function MenuPage() {
               transition={{ duration: 0.6 }}
             >
               <h2 className="text-3xl font-bold mb-8 text-center">All Meals</h2>
-              {filteredItems.length > 0 ? (
+              
+              {loading ? (
+                <div className="flex justify-center items-center py-12">
+                  <Loader2 className="h-8 w-8 animate-spin" />
+                  <span className="ml-2">Loading menu items...</span>
+                </div>
+              ) : error ? (
+                <div className="text-center py-12">
+                  <p className="text-red-600 text-lg mb-4">{error}</p>
+                  <Button onClick={() => window.location.reload()} variant="outline">
+                    Try Again
+                  </Button>
+                </div>
+              ) : filteredItems.length > 0 ? (
                 <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6">
                   {filteredItems.map((item, index) => (
                     <motion.div
-                      key={item.id}
+                      key={item._id}
                       initial={{ opacity: 0, y: 20 }}
                       whileInView={{ opacity: 1, y: 0 }}
                       viewport={{ once: true }}
                       transition={{ duration: 0.6, delay: index * 0.05 }}
                     >
                       <Card className="overflow-hidden hover:shadow-lg transition-shadow h-full flex flex-col">
-                        <Link href={`/menu/${item.id}`}>
+                        <Link href={`/menu/${item._id}`}>
                           <div className="relative h-48 w-full">
                             <Image
-                              src={item.image || "/placeholder.svg"}
+                              src={item.images[0] || "/placeholder.svg"}
                               alt={item.name}
                               fill
                               className="object-cover"
                             />
+                            {item.discount && item.discount > 0 && (
+                              <div className="absolute top-2 right-2 bg-red-500 text-white px-2 py-1 rounded-full text-sm font-semibold">
+                                -{item.discount}%
+                              </div>
+                            )}
                           </div>
                         </Link>
                         <CardContent className="p-4 flex-1 flex flex-col">
-                          <Link href={`/menu/${item.id}`}>
+                          <Link href={`/menu/${item._id}`}>
                             <h3 className="font-semibold text-lg mb-2 hover:text-accent transition-colors">
                               {item.name}
                             </h3>
@@ -208,18 +302,35 @@ export default function MenuPage() {
                           <div className="flex items-center gap-2 mb-3">
                             <div className="flex items-center gap-1">
                               <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
-                              <span className="text-sm font-medium">{item.rating}</span>
+                              <span className="text-sm font-medium">{item.ratings.toFixed(1)}</span>
                             </div>
-                            <span className="text-sm text-muted-foreground">({item.reviewCount})</span>
+                            <span className="text-sm text-muted-foreground">({item.numReviews} reviews)</span>
                           </div>
                           <div className="flex items-center justify-between">
-                            <span className="text-xl font-bold text-accent">₦{item.price.toLocaleString()}</span>
+                            <div className="flex items-center gap-2">
+                              {item.discount && item.discount > 0 ? (
+                                <>
+                                  <span className="text-lg font-bold text-red-600">
+                                    ₦{(item.price * (1 - item.discount / 100)).toLocaleString()}
+                                  </span>
+                                  <span className="text-sm text-muted-foreground line-through">
+                                    ₦{item.price.toLocaleString()}
+                                  </span>
+                                </>
+                              ) : (
+                                <span className="text-xl font-bold text-accent">₦{item.price.toLocaleString()}</span>
+                              )}
+                            </div>
                           </div>
                         </CardContent>
                         <CardFooter className="p-4 pt-0">
-                          <Button onClick={() => handleAddToCart(item)} className="w-full bg-accent hover:bg-accent/90">
+                          <Button 
+                            onClick={() => handleAddToCart(item)} 
+                            className="w-full bg-accent hover:bg-accent/90"
+                            disabled={!item.availability}
+                          >
                             <Plus className="h-4 w-4 mr-2" />
-                            Add to Cart
+                            {item.availability ? 'Add to Cart' : 'Out of Stock'}
                           </Button>
                         </CardFooter>
                       </Card>

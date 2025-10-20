@@ -1,8 +1,8 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { motion } from "framer-motion"
-import { Plus, Search, Edit, Trash2, ImageIcon } from "lucide-react"
+import { Plus, Search, Edit, Trash2, ImageIcon, Loader2, Eye, EyeOff } from "lucide-react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -19,76 +19,114 @@ import {
 } from "@/components/ui/dialog"
 import { Badge } from "@/components/ui/badge"
 import Image from "next/image"
-
-const menuItems = [
-  {
-    id: 1,
-    name: "Jollof Rice",
-    description: "Classic Nigerian jollof rice with rich tomato flavor",
-    price: 15.0,
-    category: "Rice",
-    stock: "In Stock",
-    image: "/jollof-rice-in-package.jpg",
-  },
-  {
-    id: 2,
-    name: "Fried Rice",
-    description: "Delicious fried rice with vegetables and protein",
-    price: 18.0,
-    category: "Rice",
-    stock: "In Stock",
-    image: "/fried-rice-in-package.jpg",
-  },
-  {
-    id: 3,
-    name: "Egusi Soup",
-    description: "Traditional Nigerian soup with melon seeds",
-    price: 25.0,
-    category: "Soup",
-    stock: "Low Stock",
-    image: "/egusi-soup-in-package.jpg",
-  },
-  {
-    id: 4,
-    name: "Chicken Soup",
-    description: "Hearty chicken soup with vegetables",
-    price: 15.0,
-    category: "Soup",
-    stock: "In Stock",
-    image: "/chicken-soup-in-package.jpg",
-  },
-  {
-    id: 5,
-    name: "Vegetable Soup",
-    description: "Healthy vegetable soup packed with nutrients",
-    price: 12.0,
-    category: "Soup",
-    stock: "Out of Stock",
-    image: "/vegetable-soup-in-package.jpg",
-  },
-  {
-    id: 6,
-    name: "Ofada Rice",
-    description: "Local Nigerian rice with special sauce",
-    price: 20.0,
-    category: "Rice",
-    stock: "In Stock",
-    image: "/ofada-rice-in-package.jpg",
-  },
-]
+import { menuApi } from "@/lib/api/menu"
+import { MenuItem } from "@/lib/types/menu"
+import { useToast } from "@/hooks/use-toast"
 
 export default function MenuManagement() {
+  const [menuItems, setMenuItems] = useState<MenuItem[]>([])
+  const [loading, setLoading] = useState(true)
   const [searchQuery, setSearchQuery] = useState("")
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false)
-  const [editingItem, setEditingItem] = useState<(typeof menuItems)[0] | null>(null)
+  const [editingItem, setEditingItem] = useState<MenuItem | null>(null)
+  const [mounted, setMounted] = useState(false)
+  const { toast } = useToast()
 
-  const filteredItems = menuItems.filter(
+  useEffect(() => {
+    setMounted(true)
+    const fetchMenuItems = async () => {
+      try {
+        setLoading(true)
+        const response = await menuApi.getAllMenuItems()
+        if (response.status === "success" && response.data?.data.menuItems) {
+          setMenuItems(response?.data?.data.menuItems)
+        } 
+      } catch (error) {
+        console.error('Error fetching menu items:', error)
+        toast({
+          title: "Error",
+          description: "Failed to load menu items",
+          variant: "destructive",
+        })
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    fetchMenuItems()
+  }, [toast])
+
+  const filteredItems = Array.isArray(menuItems) ? menuItems.filter(
     (item) =>
       item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       item.category.toLowerCase().includes(searchQuery.toLowerCase()),
-  )
+  ) : []
 
-  const MenuItemForm = ({ item, onClose }: { item?: (typeof menuItems)[0]; onClose: () => void }) => (
+  const handleDeleteItem = async (id: string) => {
+    try {
+      const response = await menuApi.deleteMenuItem(id)
+      if (response.success) {
+        setMenuItems(menuItems.filter(item => item._id !== id))
+        toast({
+          title: "Success",
+          description: "Menu item deleted successfully",
+        })
+      }
+    } catch (error) {
+      console.error('Error deleting menu item:', error)
+      toast({
+        title: "Error",
+        description: "Failed to delete menu item",
+        variant: "destructive",
+      })
+    }
+  }
+
+  const handlePublishItem = async (id: string) => {
+    try {
+      const response = await menuApi.publishMenuItem(id)
+      if (response.status === "success") {
+        setMenuItems(menuItems.map(item => 
+          item._id === id ? { ...item, published: true } : item
+        ))
+        toast({
+          title: "Success",
+          description: "Menu item published successfully",
+        })
+      }
+    } catch (error) {
+      console.error('Error publishing menu item:', error)
+      toast({
+        title: "Error",
+        description: "Failed to publish menu item",
+        variant: "destructive",
+      })
+    }
+  }
+
+  const handleUnpublishItem = async (id: string) => {
+    try {
+      const response = await menuApi.unpublishMenuItem(id)
+      if (response.status === "success") {
+        setMenuItems(menuItems.map(item => 
+          item._id === id ? { ...item, published: false } : item
+        ))
+        toast({
+          title: "Success",
+          description: "Menu item unpublished successfully",
+        })
+      }
+    } catch (error) {
+      console.error('Error unpublishing menu item:', error)
+      toast({
+        title: "Error",
+        description: "Failed to unpublish menu item",
+        variant: "destructive",
+      })
+    }
+  }
+
+  const MenuItemForm = ({ item, onClose }: { item?: MenuItem; onClose: () => void }) => (
     <div className="space-y-4">
       <div>
         <Label htmlFor="name">Item Name</Label>
@@ -100,8 +138,8 @@ export default function MenuManagement() {
       </div>
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label htmlFor="price">Price ($)</Label>
-          <Input id="price" type="number" placeholder="0.00" defaultValue={item?.price} />
+          <Label htmlFor="price">Price (₦)</Label>
+          <Input id="price" type="number" placeholder="0" defaultValue={item?.price} />
         </div>
         <div>
           <Label htmlFor="category">Category</Label>
@@ -118,18 +156,35 @@ export default function MenuManagement() {
           </Select>
         </div>
       </div>
+      <div className="grid grid-cols-2 gap-4">
+        <div>
+          <Label htmlFor="availability">Availability</Label>
+          <Select defaultValue={item?.availability ? "true" : "false"}>
+            <SelectTrigger id="availability">
+              <SelectValue placeholder="Select availability" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="true">Available</SelectItem>
+              <SelectItem value="false">Out of Stock</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+        <div>
+          <Label htmlFor="featured">Featured</Label>
+          <Select defaultValue={item?.featured ? "true" : "false"}>
+            <SelectTrigger id="featured">
+              <SelectValue placeholder="Select featured status" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="true">Featured</SelectItem>
+              <SelectItem value="false">Not Featured</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
       <div>
-        <Label htmlFor="stock">Stock Status</Label>
-        <Select defaultValue={item?.stock || "In Stock"}>
-          <SelectTrigger id="stock">
-            <SelectValue placeholder="Select stock status" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="In Stock">In Stock</SelectItem>
-            <SelectItem value="Low Stock">Low Stock</SelectItem>
-            <SelectItem value="Out of Stock">Out of Stock</SelectItem>
-          </SelectContent>
-        </Select>
+        <Label htmlFor="discount">Discount (%)</Label>
+        <Input id="discount" type="number" placeholder="0" defaultValue={item?.discount || 0} min="0" max="100" />
       </div>
       <div>
         <Label htmlFor="image">Image</Label>
@@ -150,6 +205,15 @@ export default function MenuManagement() {
       </div>
     </div>
   )
+
+  if (!mounted) {
+    return (
+      <div className="flex justify-center items-center py-12">
+        <Loader2 className="h-8 w-8 animate-spin" />
+        <span className="ml-2">Loading...</span>
+      </div>
+    )
+  }
 
   return (
     <div className="space-y-6">
@@ -192,71 +256,119 @@ export default function MenuManagement() {
       </Card>
 
       {/* Menu Items Grid */}
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {filteredItems.map((item, index) => (
-          <motion.div
-            key={item.id}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: index * 0.05 }}
-          >
-            <Card className="overflow-hidden hover:shadow-lg transition-shadow">
-              <div className="relative h-48 bg-secondary">
-                <Image src={item.image || "/placeholder.svg"} alt={item.name} fill className="object-cover" />
-                <Badge
-                  className={`absolute top-2 right-2 ${
-                    item.stock === "In Stock"
-                      ? "bg-green-100 text-green-700"
-                      : item.stock === "Low Stock"
-                        ? "bg-yellow-100 text-yellow-700"
-                        : "bg-red-100 text-red-700"
-                  }`}
-                >
-                  {item.stock}
-                </Badge>
-              </div>
-              <CardHeader>
-                <div className="flex items-start justify-between">
-                  <div>
-                    <CardTitle className="text-lg">{item.name}</CardTitle>
-                    <CardDescription className="mt-1">{item.category}</CardDescription>
+      {loading ? (
+        <div className="flex justify-center items-center py-12">
+          <Loader2 className="h-8 w-8 animate-spin" />
+          <span className="ml-2">Loading menu items...</span>
+        </div>
+      ) : (
+        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {filteredItems.map((item, index) => (
+            <motion.div
+              key={item._id}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: index * 0.05 }}
+            >
+              <Card className="overflow-hidden hover:shadow-lg transition-shadow">
+                <div className="relative h-48 bg-secondary">
+                  <Image src={item.images[0] || "/placeholder.svg"} alt={item.name} fill className="object-cover" />
+                  <div className="absolute top-2 left-2 flex gap-1">
+                    <Badge
+                      className={`${
+                        item.availability
+                          ? "bg-green-100 text-green-700"
+                          : "bg-red-100 text-red-700"
+                      }`}
+                    >
+                      {item.availability ? "Available" : "Out of Stock"}
+                    </Badge>
+                    {item.featured && (
+                      <Badge className="bg-blue-100 text-blue-700">Featured</Badge>
+                    )}
+                    {item.discount && item.discount > 0 && (
+                      <Badge className="bg-orange-100 text-orange-700">-{item.discount}%</Badge>
+                    )}
                   </div>
-                  <p className="text-xl font-bold text-primary">${item.price.toFixed(2)}</p>
                 </div>
-              </CardHeader>
-              <CardContent>
-                <p className="text-sm text-muted-foreground mb-4">{item.description}</p>
-                <div className="flex gap-2">
-                  <Dialog>
-                    <DialogTrigger asChild>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        className="flex-1 bg-transparent"
-                        onClick={() => setEditingItem(item)}
-                      >
-                        <Edit className="h-4 w-4 mr-2" />
-                        Edit
-                      </Button>
-                    </DialogTrigger>
-                    <DialogContent className="max-w-2xl">
-                      <DialogHeader>
-                        <DialogTitle>Edit Menu Item</DialogTitle>
-                        <DialogDescription>Update the details of this menu item</DialogDescription>
-                      </DialogHeader>
-                      <MenuItemForm item={item} onClose={() => setEditingItem(null)} />
-                    </DialogContent>
-                  </Dialog>
-                  <Button variant="outline" size="sm" className="flex-1 bg-transparent">
-                    <Trash2 className="h-4 w-4 mr-2" />
-                    Delete
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          </motion.div>
-        ))}
-      </div>
+                <CardHeader>
+                  <div className="flex items-start justify-between">
+                    <div>
+                      <CardTitle className="text-lg">{item.name}</CardTitle>
+                      <CardDescription className="mt-1">{item.category}</CardDescription>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-xl font-bold text-primary">₦{item.price.toLocaleString()}</p>
+                      {item.discount && item.discount > 0 && (
+                        <p className="text-sm text-red-600 line-through">
+                          ₦{(item.price * (1 - item.discount / 100)).toLocaleString()}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-sm text-muted-foreground mb-2">{item.description}</p>
+                  <div className="flex items-center gap-2 mb-4 text-sm text-muted-foreground">
+                    <span>Rating: {item.ratings.toFixed(1)}</span>
+                    <span>•</span>
+                    <span>{item.numReviews} reviews</span>
+                  </div>
+                  <div className="flex gap-2">
+                    <Dialog>
+                      <DialogTrigger asChild>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="flex-1 bg-transparent"
+                          onClick={() => setEditingItem(item)}
+                        >
+                          <Edit className="h-4 w-4 mr-2" />
+                          Edit
+                        </Button>
+                      </DialogTrigger>
+                      <DialogContent className="max-w-2xl">
+                        <DialogHeader>
+                          <DialogTitle>Edit Menu Item</DialogTitle>
+                          <DialogDescription>Update the details of this menu item</DialogDescription>
+                        </DialogHeader>
+                        <MenuItemForm item={item} onClose={() => setEditingItem(null)} />
+                      </DialogContent>
+                    </Dialog>
+                    <Button 
+                      variant="outline" 
+                      size="sm" 
+                      className="flex-1 bg-transparent"
+                      onClick={() => item.published ? handleUnpublishItem(item._id) : handlePublishItem(item._id)}
+                    >
+                      {item.published ? (
+                        <>
+                          <EyeOff className="h-4 w-4 mr-2" />
+                          Unpublish
+                        </>
+                      ) : (
+                        <>
+                          <Eye className="h-4 w-4 mr-2" />
+                          Publish
+                        </>
+                      )}
+                    </Button>
+                    <Button 
+                      variant="outline" 
+                      size="sm" 
+                      className="flex-1 bg-transparent text-red-600 hover:text-red-700"
+                      onClick={() => handleDeleteItem(item._id)}
+                    >
+                      <Trash2 className="h-4 w-4 mr-2" />
+                      Delete
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            </motion.div>
+          ))}
+        </div>
+      )}
     </div>
   )
 }
