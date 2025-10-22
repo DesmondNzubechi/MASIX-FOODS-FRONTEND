@@ -1,215 +1,429 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { motion } from "framer-motion"
-import { Search, Filter, User, ShoppingBag, Calendar } from "lucide-react"
+import { Users, Shield, Mail, Phone, Calendar, TrendingUp, Search, Filter, ChevronLeft, ChevronRight } from "lucide-react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
+import { Input } from "@/components/ui/input"
+import { 
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+import { 
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog"
+import { adminApi } from "@/lib/api/admin"
+import { AdminUser, UsersResponse } from "@/lib/types/admin"
+import { useToast } from "@/hooks/use-toast"
+import { Loader2 } from "lucide-react"
 
-const users = [
-  {
-    id: 1,
-    name: "John Doe",
-    email: "john.doe@example.com",
-    phone: "+234 801 234 5678",
-    signupDate: "2024-01-15",
-    orders: 12,
-    totalSpent: 540.0,
-    status: "Active",
-  },
-  {
-    id: 2,
-    name: "Jane Smith",
-    email: "jane.smith@example.com",
-    phone: "+234 802 345 6789",
-    signupDate: "2024-01-14",
-    orders: 8,
-    totalSpent: 320.0,
-    status: "Active",
-  },
-  {
-    id: 3,
-    name: "Mike Johnson",
-    email: "mike.johnson@example.com",
-    phone: "+234 803 456 7890",
-    signupDate: "2024-01-13",
-    orders: 15,
-    totalSpent: 675.0,
-    status: "Active",
-  },
-  {
-    id: 4,
-    name: "Sarah Williams",
-    email: "sarah.williams@example.com",
-    phone: "+234 804 567 8901",
-    signupDate: "2024-01-12",
-    orders: 5,
-    totalSpent: 225.0,
-    status: "Active",
-  },
-  {
-    id: 5,
-    name: "David Brown",
-    email: "david.brown@example.com",
-    phone: "+234 805 678 9012",
-    signupDate: "2024-01-11",
-    orders: 3,
-    totalSpent: 135.0,
-    status: "Inactive",
-  },
-  {
-    id: 6,
-    name: "Emma Davis",
-    email: "emma.davis@example.com",
-    phone: "+234 806 789 0123",
-    signupDate: "2024-01-10",
-    orders: 20,
-    totalSpent: 980.0,
-    status: "Active",
-  },
-]
+// Helper function to format date
+const formatDate = (dateString: string) => {
+  return new Date(dateString).toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+  })
+}
 
-export default function UsersTracking() {
+// Helper function to format currency
+const formatCurrency = (amount: number) => {
+  return new Intl.NumberFormat('en-NG', {
+    style: 'currency',
+    currency: 'NGN',
+    minimumFractionDigits: 0,
+  }).format(amount)
+}
+
+export default function UserManagement() {
+  const [users, setUsers] = useState<AdminUser[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
   const [searchQuery, setSearchQuery] = useState("")
-  const [statusFilter, setStatusFilter] = useState("all")
+  const [roleFilter, setRoleFilter] = useState<string>("all")
+  const [statusFilter, setStatusFilter] = useState<string>("all")
+  const [currentPage, setCurrentPage] = useState(1)
+  const [totalPages, setTotalPages] = useState(1)
+  const [totalUsers, setTotalUsers] = useState(0)
+  const [updatingRole, setUpdatingRole] = useState<string | null>(null)
+  const { toast } = useToast()
 
-  const filteredUsers = users.filter((user) => {
-    const matchesSearch =
-      user.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      user.email.toLowerCase().includes(searchQuery.toLowerCase())
-    const matchesStatus = statusFilter === "all" || user.status === statusFilter
-    return matchesSearch && matchesStatus
+  const usersPerPage = 10
+
+  useEffect(() => {
+    fetchUsers()
+  }, [currentPage])
+
+  // Debounced search effect
+  useEffect(() => {
+    const timeoutId = setTimeout(() => {
+      if (currentPage === 1) {
+        fetchUsers()
+      } else {
+        setCurrentPage(1)
+      }
+    }, 500)
+
+    return () => clearTimeout(timeoutId)
+  }, [searchQuery])
+
+  const fetchUsers = async () => {
+    try {
+      setLoading(true)
+      const searchParam = searchQuery.trim() || undefined
+      const response = await adminApi.getAllUsers(currentPage, usersPerPage, searchParam)
+      if (response.status === "success" && response.data) {
+        setUsers(response.data.users)
+        setTotalUsers(response.total)
+        setTotalPages(Math.ceil(response.total / usersPerPage))
+      }
+    } catch (err) {
+      console.error('Error fetching users:', err)
+      setError(err instanceof Error ? err.message : 'Failed to load users')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const handleRoleUpdate = async (userId: string, newRole: 'user' | 'admin') => {
+    try {
+      setUpdatingRole(userId)
+      const response = await adminApi.updateUserRole(userId, { role: newRole })
+      if (response.status === "success") {
+        // Update the user in the local state
+        setUsers(users.map(user => 
+          user._id === userId ? { ...user, role: newRole } : user
+        ))
+        toast({
+          title: "Success",
+          description: `User role updated to ${newRole}`,
+        })
+      }
+    } catch (err) {
+      console.error('Error updating user role:', err)
+      toast({
+        title: "Error",
+        description: "Failed to update user role",
+        variant: "destructive",
+      })
+    } finally {
+      setUpdatingRole(null)
+    }
+  }
+
+  // Filter users based on local filters (role and status)
+  const filteredUsers = users.filter(user => {
+    const matchesRole = roleFilter === "all" || user.role === roleFilter
+    const matchesStatus = statusFilter === "all" || 
+      (statusFilter === "verified" && user.isEmailVerified) ||
+      (statusFilter === "unverified" && !user.isEmailVerified)
+    
+    return matchesRole && matchesStatus
   })
 
-  const totalUsers = users.length
-  const activeUsers = users.filter((u) => u.status === "Active").length
-  const totalRevenue = users.reduce((sum, u) => sum + u.totalSpent, 0)
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: {
+        staggerChildren: 0.1,
+      },
+    },
+  }
+
+  const itemVariants = {
+    hidden: { opacity: 0, y: 20 },
+    visible: { opacity: 1, y: 0 },
+  }
+
+  if (loading) {
+    return (
+      <div className="flex justify-center items-center py-12">
+        <Loader2 className="h-8 w-8 animate-spin" />
+        <span className="ml-2">Loading users...</span>
+      </div>
+    )
+  }
+
+  if (error) {
+    return (
+      <div className="flex justify-center items-center py-12">
+        <div className="text-center">
+          <p className="text-red-600 mb-4">Failed to load users</p>
+          <p className="text-muted-foreground">{error}</p>
+        </div>
+      </div>
+    )
+  }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       {/* Header */}
       <div>
-        <h1 className="text-3xl font-bold text-foreground">User Tracking</h1>
-        <p className="text-muted-foreground mt-1">Monitor and manage registered users</p>
+        <h1 className="text-3xl font-bold text-foreground">User Management</h1>
+        <p className="text-muted-foreground mt-1">Manage user accounts and permissions</p>
       </div>
 
-      {/* Stats */}
-      <div className="grid gap-6 md:grid-cols-3">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Total Users</CardTitle>
-            <User className="h-5 w-5 text-primary" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-foreground">{totalUsers}</div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Active Users</CardTitle>
-            <User className="h-5 w-5 text-green-600" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-foreground">{activeUsers}</div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Total Revenue</CardTitle>
-            <ShoppingBag className="h-5 w-5 text-accent" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-foreground">${totalRevenue.toFixed(2)}</div>
-          </CardContent>
-        </Card>
-      </div>
+      {/* Stats Cards */}
+      <motion.div
+        variants={containerVariants}
+        initial="hidden"
+        animate="visible"
+        className="grid gap-6 md:grid-cols-2 lg:grid-cols-4"
+      >
+        <motion.div variants={itemVariants}>
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardTitle className="text-sm font-medium text-muted-foreground">Total Users</CardTitle>
+              <Users className="h-5 w-5 text-blue-600" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold text-foreground">{totalUsers}</div>
+              <p className="text-xs text-muted-foreground mt-1">Registered users</p>
+            </CardContent>
+          </Card>
+        </motion.div>
+
+        <motion.div variants={itemVariants}>
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardTitle className="text-sm font-medium text-muted-foreground">Admin Users</CardTitle>
+              <Shield className="h-5 w-5 text-purple-600" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold text-foreground">
+                {users.filter(user => user.role === 'admin').length}
+              </div>
+              <p className="text-xs text-muted-foreground mt-1">Administrators</p>
+            </CardContent>
+          </Card>
+        </motion.div>
+
+        <motion.div variants={itemVariants}>
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardTitle className="text-sm font-medium text-muted-foreground">Verified Users</CardTitle>
+              <Mail className="h-5 w-5 text-green-600" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold text-foreground">
+                {users.filter(user => user.isEmailVerified).length}
+              </div>
+              <p className="text-xs text-muted-foreground mt-1">Email verified</p>
+            </CardContent>
+          </Card>
+        </motion.div>
+
+        <motion.div variants={itemVariants}>
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardTitle className="text-sm font-medium text-muted-foreground">Unverified Users</CardTitle>
+              <TrendingUp className="h-5 w-5 text-orange-600" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold text-foreground">
+                {users.filter(user => !user.isEmailVerified).length}
+              </div>
+              <p className="text-xs text-muted-foreground mt-1">Need verification</p>
+            </CardContent>
+          </Card>
+        </motion.div>
+      </motion.div>
 
       {/* Filters */}
       <Card>
         <CardContent className="pt-6">
           <div className="flex flex-col md:flex-row gap-4">
-            <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input
-                placeholder="Search by name or email..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-10"
-              />
+            <div className="flex-1">
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input
+                  placeholder="Search users by name, email, or phone..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="pl-10"
+                />
+              </div>
             </div>
-            <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger className="w-full md:w-[200px]">
-                <Filter className="h-4 w-4 mr-2" />
-                <SelectValue placeholder="Filter by status" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Users</SelectItem>
-                <SelectItem value="Active">Active</SelectItem>
-                <SelectItem value="Inactive">Inactive</SelectItem>
-              </SelectContent>
-            </Select>
+            <div className="flex gap-2">
+              <Select value={roleFilter} onValueChange={setRoleFilter}>
+                <SelectTrigger className="w-40">
+                  <SelectValue placeholder="Filter by role" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Roles</SelectItem>
+                  <SelectItem value="user">Users</SelectItem>
+                  <SelectItem value="admin">Admins</SelectItem>
+                </SelectContent>
+              </Select>
+              <Select value={statusFilter} onValueChange={setStatusFilter}>
+                <SelectTrigger className="w-40">
+                  <SelectValue placeholder="Filter by status" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Status</SelectItem>
+                  <SelectItem value="verified">Verified</SelectItem>
+                  <SelectItem value="unverified">Unverified</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
           </div>
         </CardContent>
       </Card>
 
-      {/* Users Table */}
+      {/* Users List */}
       <Card>
         <CardHeader>
           <CardTitle>Users ({filteredUsers.length})</CardTitle>
-          <CardDescription>Registered users and their activity</CardDescription>
+          <CardDescription>Manage user accounts and roles</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="space-y-4">
-            {filteredUsers.map((user, index) => (
+            {filteredUsers.map((user) => (
               <motion.div
-                key={user.id}
+                key={user._id}
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: index * 0.05 }}
-                className="flex flex-col md:flex-row md:items-center justify-between p-4 rounded-lg border border-border hover:bg-secondary/50 transition-colors gap-4"
+                className="flex items-center justify-between p-4 rounded-lg border border-border hover:bg-secondary/50 transition-colors"
               >
-                <div className="flex items-start gap-4 flex-1">
-                  <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
-                    <User className="h-5 w-5 text-primary" />
+                <div className="flex items-center gap-4">
+                  <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
+                    <span className="text-primary font-semibold text-lg">
+                      {user.fullName.charAt(0).toUpperCase()}
+                    </span>
                   </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <p className="font-semibold text-foreground">{user.name}</p>
-                      <Badge
-                        className={
-                          user.status === "Active" ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-700"
-                        }
-                      >
-                        {user.status}
+                  <div>
+                    <div className="flex items-center gap-2 mb-1">
+                      <h3 className="font-medium text-foreground">{user.fullName}</h3>
+                      <Badge variant={user.role === 'admin' ? 'default' : 'secondary'}>
+                        {user.role}
                       </Badge>
                     </div>
-                    <p className="text-sm text-muted-foreground mt-1">{user.email}</p>
-                    <p className="text-sm text-muted-foreground">{user.phone}</p>
-                    <div className="flex items-center gap-4 mt-2 text-xs text-muted-foreground">
-                      <span className="flex items-center gap-1">
+                    <div className="flex items-center gap-4 text-sm text-muted-foreground">
+                      <div className="flex items-center gap-1">
+                        <Mail className="h-3 w-3" />
+                        <span>{user.email}</span>
+                      </div>
+                      {user.phoneNumber && (
+                        <div className="flex items-center gap-1">
+                          <Phone className="h-3 w-3" />
+                          <span>{user.phoneNumber}</span>
+                        </div>
+                      )}
+                      <div className="flex items-center gap-1">
                         <Calendar className="h-3 w-3" />
-                        Joined: {user.signupDate}
-                      </span>
-                      <span className="flex items-center gap-1">
-                        <ShoppingBag className="h-3 w-3" />
-                        {user.orders} orders
-                      </span>
+                        <span>Joined {formatDate(user.createdAt)}</span>
+                      </div>
                     </div>
                   </div>
                 </div>
-                <div className="flex items-center gap-4 md:flex-shrink-0">
-                  <div className="text-right">
-                    <p className="text-sm text-muted-foreground">Total Spent</p>
-                    <p className="text-lg font-bold text-foreground">${user.totalSpent.toFixed(2)}</p>
+                
+                <div className="flex items-center gap-4">
+                  <div className="flex flex-col items-end gap-1">
+                    <div className="flex gap-2">
+                      <Badge variant={user.isEmailVerified ? "default" : "secondary"}>
+                        {user.isEmailVerified ? "Verified" : "Unverified"}
+                      </Badge>
+                    </div>
                   </div>
+                  
+                  <Dialog>
+                    <DialogTrigger asChild>
+                      <Button variant="outline" size="sm">
+                        <Shield className="h-4 w-4 mr-2" />
+                        Manage Role
+                      </Button>
+                    </DialogTrigger>
+                    <DialogContent>
+                      <DialogHeader>
+                        <DialogTitle>Update User Role</DialogTitle>
+                        <DialogDescription>
+                          Change the role for {user.fullName}
+                        </DialogDescription>
+                      </DialogHeader>
+                      <div className="space-y-4">
+                        <div className="p-4 rounded-lg bg-secondary/50">
+                          <p className="font-medium">{user.fullName}</p>
+                          <p className="text-sm text-muted-foreground">{user.email}</p>
+                          <p className="text-sm text-muted-foreground">Current role: {user.role}</p>
+                        </div>
+                        <div className="space-y-2">
+                          <label className="text-sm font-medium">New Role</label>
+                          <Select 
+                            value={user.role} 
+                            onValueChange={(value: 'user' | 'admin') => handleRoleUpdate(user._id, value)}
+                            disabled={updatingRole === user._id}
+                          >
+                            <SelectTrigger>
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="user">User</SelectItem>
+                              <SelectItem value="admin">Admin</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        {updatingRole === user._id && (
+                          <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                            Updating role...
+                          </div>
+                        )}
+                      </div>
+                    </DialogContent>
+                  </Dialog>
                 </div>
               </motion.div>
             ))}
+            
+            {filteredUsers.length === 0 && (
+              <div className="text-center py-8 text-muted-foreground">
+                <Users className="h-12 w-12 mx-auto mb-4 opacity-50" />
+                <p>No users found matching your criteria</p>
+              </div>
+            )}
           </div>
         </CardContent>
       </Card>
+
+      {/* Pagination */}
+      {totalPages > 1 && (
+        <div className="flex items-center justify-between">
+          <div className="text-sm text-muted-foreground">
+            Showing {((currentPage - 1) * usersPerPage) + 1} to {Math.min(currentPage * usersPerPage, totalUsers)} of {totalUsers} users
+          </div>
+          <div className="flex gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
+              disabled={currentPage === 1}
+            >
+              <ChevronLeft className="h-4 w-4 mr-2" />
+              Previous
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
+              disabled={currentPage === totalPages}
+            >
+              Next
+              <ChevronRight className="h-4 w-4 ml-2" />
+            </Button>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

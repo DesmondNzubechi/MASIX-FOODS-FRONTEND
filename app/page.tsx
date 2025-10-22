@@ -12,6 +12,7 @@ import { menuApi } from "@/lib/api/menu"
 import { MenuItem } from "@/lib/types/menu"
 import { useCart } from "@/lib/cart-context"
 import { useToast } from "@/hooks/use-toast"
+import { NewsletterSubscription } from "@/components/newsletter-subscription"
 
 export default function HomePage() {
   const [featuredItems, setFeaturedItems] = useState<MenuItem[]>([])
@@ -393,6 +394,28 @@ export default function HomePage() {
             >
               Read More Reviews
             </Button>
+          </div>
+        </div>
+      </section>
+
+      {/* Newsletter Subscription Section */}
+      <section className="py-16 bg-primary text-primary-foreground">
+        <div className="container mx-auto px-4">
+          <div className="max-w-2xl mx-auto text-center">
+            <h2 className="text-3xl md:text-4xl font-bold mb-4">
+              Stay Updated with Our <span className="text-accent">Latest Offers</span>
+            </h2>
+            <p className="text-lg mb-8 text-primary-foreground/90">
+              Subscribe to our newsletter and be the first to know about new menu items, special promotions, and exclusive deals.
+            </p>
+            <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-8">
+              <NewsletterSubscription 
+                variant="default"
+                title="Join Our Newsletter"
+                description="Get exclusive deals and updates delivered to your inbox."
+                showNames={true}
+              />
+            </div>
           </div>
         </div>
       </section>
