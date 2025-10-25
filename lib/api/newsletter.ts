@@ -5,8 +5,9 @@ import {
   BulkEmailRequest,
   BulkEmailResponse,
 } from '@/lib/types/newsletter';
+import { getApiBaseUrl } from '@/lib/utils'
 
-const BASE_URL = 'http://localhost:5000/api/v1/newsletter';
+const BASE_URL = `${getApiBaseUrl()}/api/v1/newsletter`;
 
 // Local handleApiResponse function to avoid import issues
 const handleApiResponse = async <T>(response: Response): Promise<T> => {

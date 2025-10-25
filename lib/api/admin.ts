@@ -11,8 +11,9 @@ import {
   UpdateUserRoleResponse,
   ReviewsResponse,
 } from '@/lib/types/admin';
+import { getApiBaseUrl } from '@/lib/utils'
 
-const BASE_URL = 'http://localhost:5000/api/v1/admin';
+const BASE_URL = `${getApiBaseUrl()}/api/v1/admin`;
 
 // Helper function to handle API responses
 const handleApiResponse = async (response: Response) => {

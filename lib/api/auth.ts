@@ -10,8 +10,9 @@ import {
   ResetPasswordRequest,
   ApiResponse,
 } from '@/lib/types/auth'
+import { getApiBaseUrl } from '@/lib/utils'
 
-const BASE_URL = 'http://localhost:5000'
+const BASE_URL = getApiBaseUrl()
 
 // Helper function to get auth token from localStorage (fallback)
 const getAuthToken = (): string | null => {

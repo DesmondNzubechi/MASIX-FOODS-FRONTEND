@@ -7,8 +7,9 @@ import {
   ReviewFilters,
   ApiResponse,
 } from '@/lib/types/review'
+import { getApiBaseUrl } from '@/lib/utils'
 
-const BASE_URL = 'http://localhost:5000'
+const BASE_URL = getApiBaseUrl()
 
 // Helper function to handle API responses
 const handleApiResponse = async (response: Response) => {

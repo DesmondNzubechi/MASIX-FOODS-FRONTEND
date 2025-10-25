@@ -22,6 +22,34 @@ Continue building your app on:
 
 **[https://v0.app/chat/projects/1TUQkrTzUWU](https://v0.app/chat/projects/1TUQkrTzUWU)**
 
+## Environment Setup
+
+### 1. Create Environment File
+
+Create a `.env.local` file in the root directory:
+
+```bash
+NEXT_PUBLIC_API_BASE_URL=http://localhost:5000
+```
+
+For production, update the URL to your production API endpoint.
+
+### 2. Install Dependencies
+
+```bash
+npm install
+# or
+pnpm install
+```
+
+### 3. Run Development Server
+
+```bash
+npm run dev
+# or
+pnpm dev
+```
+
 ## How It Works
 
 1. Create and modify your project using [v0.app](https://v0.app)
