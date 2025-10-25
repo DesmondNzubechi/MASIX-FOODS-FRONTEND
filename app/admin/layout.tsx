@@ -9,6 +9,7 @@ import { motion, AnimatePresence } from "framer-motion"
 import { LayoutDashboard, ShoppingBag, UtensilsCrossed, Mail, Users, BarChart3, MessageSquare, Menu, X, LogOut } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
+import { useAuth } from "@/lib/auth-context"
 
 const navItems = [
   { href: "/admin", label: "Overview", icon: LayoutDashboard },
@@ -27,6 +28,7 @@ export default function AdminLayout({
 }) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const pathname = usePathname()
+  const { showLogoutModal } = useAuth()
 
   return (
     <div className="min-h-screen bg-secondary/30">
@@ -96,10 +98,7 @@ export default function AdminLayout({
               <Button
                 variant="ghost"
                 className="w-full justify-start gap-3 text-muted-foreground hover:text-foreground"
-                onClick={() => {
-                  // Handle logout
-                  window.location.href = "/"
-                }}
+                onClick={showLogoutModal}
               >
                 <LogOut className="h-5 w-5" />
                 <span>Logout</span>

@@ -14,6 +14,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { Star, ArrowLeft, Plus, Minus } from "lucide-react"
 import { useCart } from "@/lib/cart-context"
 import { useToast } from "@/hooks/use-toast"
+import { ReviewSection } from "@/components/review-section"
 import type { MenuItem } from "@/lib/types/menu"
 
 export default function MenuDetailClient({ item }: { item: MenuItem }) {
@@ -21,14 +22,8 @@ export default function MenuDetailClient({ item }: { item: MenuItem }) {
   const [selectedAddOns, setSelectedAddOns] = useState<string[]>([])
   const [portionSize, setPortionSize] = useState<string>("")
   const [specialNote, setSpecialNote] = useState("")
-  const [reviewName, setReviewName] = useState("")
-  const [reviewRating, setReviewRating] = useState(5)
-  const [reviewComment, setReviewComment] = useState("")
-
   const { addItem } = useCart()
   const { toast } = useToast()
-
-  const itemReviews = item.reviews || []
 
   const handleAddToCart = () => {
     addItem({
@@ -47,16 +42,6 @@ export default function MenuDetailClient({ item }: { item: MenuItem }) {
     })
   }
 
-  const handleSubmitReview = (e: React.FormEvent) => {
-    e.preventDefault()
-    toast({
-      title: "Review submitted",
-      description: "Thank you for your feedback!",
-    })
-    setReviewName("")
-    setReviewRating(5)
-    setReviewComment("")
-  }
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -201,136 +186,7 @@ export default function MenuDetailClient({ item }: { item: MenuItem }) {
               transition={{ duration: 0.6 }}
             >
               <h2 className="text-3xl font-bold mb-8">Customer Reviews</h2>
-
-              {/* Review Summary */}
-              <div className="mb-8 p-6 bg-card rounded-xl">
-                <div className="flex items-center gap-6">
-                  <div className="text-center">
-                    <div className="text-5xl font-bold text-accent mb-2">{item.ratings.toFixed(1)}</div>
-                    <div className="flex items-center gap-1 mb-1">
-                      {[...Array(5)].map((_, i) => (
-                        <Star
-                          key={i}
-                          className={`h-5 w-5 ${
-                            i < Math.floor(item.ratings) ? "fill-yellow-400 text-yellow-400" : "text-gray-300"
-                          }`}
-                        />
-                      ))}
-                    </div>
-                    <div className="text-sm text-muted-foreground">{item.numReviews} reviews</div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Review List */}
-              <div className="space-y-6 mb-12">
-                {itemReviews.length > 0 ? (
-                  itemReviews.map((review, index) => (
-                    <motion.div
-                      key={review._id}
-                      initial={{ opacity: 0, y: 20 }}
-                      whileInView={{ opacity: 1, y: 0 }}
-                      viewport={{ once: true }}
-                      transition={{ duration: 0.6, delay: index * 0.1 }}
-                    >
-                      <Card>
-                        <CardContent className="p-6">
-                            <div className="flex items-start gap-4">
-                            <div className="relative h-12 w-12 rounded-full overflow-hidden flex-shrink-0 bg-primary/10 flex items-center justify-center">
-                              <span className="text-primary font-semibold text-lg">
-                                {review.name.charAt(0).toUpperCase()}
-                              </span>
-                            </div>
-                            <div className="flex-1">
-                              <div className="flex items-center justify-between mb-2">
-                                <h4 className="font-semibold">{review.name}</h4>
-                                <span className="text-sm text-muted-foreground">
-                                  {new Date(review.createdAt || new Date()).toLocaleDateString()}
-                                </span>
-                              </div>
-                              <div className="flex items-center gap-1 mb-3">
-                                {[...Array(5)].map((_, i) => (
-                                  <Star
-                                    key={i}
-                                    className={`h-4 w-4 ${
-                                      i < review.rating ? "fill-yellow-400 text-yellow-400" : "text-gray-300"
-                                    }`}
-                                  />
-                                ))}
-                              </div>
-                              <p className="text-muted-foreground leading-relaxed">{review.comment}</p>
-                            </div>
-                          </div>
-                        </CardContent>
-                      </Card>
-                    </motion.div>
-                  ))
-                ) : (
-                  <div className="text-center py-8">
-                    <p className="text-muted-foreground">No reviews yet. Be the first to review this item!</p>
-                  </div>
-                )}
-              </div>
-
-              {/* Write a Review Form */}
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.6 }}
-              >
-                <Card>
-                  <CardContent className="p-6">
-                    <h3 className="text-xl font-semibold mb-6">Write a Review</h3>
-                    <form onSubmit={handleSubmitReview} className="space-y-4">
-                      <div>
-                        <Label htmlFor="review-name">Your Name</Label>
-                        <input
-                          id="review-name"
-                          type="text"
-                          value={reviewName}
-                          onChange={(e) => setReviewName(e.target.value)}
-                          className="w-full mt-2 px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-accent"
-                          required
-                        />
-                      </div>
-                      <div>
-                        <Label className="mb-3 block">Rating</Label>
-                        <div className="flex gap-2">
-                          {[1, 2, 3, 4, 5].map((rating) => (
-                            <button
-                              key={rating}
-                              type="button"
-                              onClick={() => setReviewRating(rating)}
-                              className="focus:outline-none"
-                            >
-                              <Star
-                                className={`h-8 w-8 cursor-pointer transition-colors ${
-                                  rating <= reviewRating ? "fill-yellow-400 text-yellow-400" : "text-gray-300"
-                                }`}
-                              />
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                      <div>
-                        <Label htmlFor="review-comment">Your Review</Label>
-                        <Textarea
-                          id="review-comment"
-                          value={reviewComment}
-                          onChange={(e) => setReviewComment(e.target.value)}
-                          rows={4}
-                          className="mt-2"
-                          required
-                        />
-                      </div>
-                      <Button type="submit" className="bg-accent hover:bg-accent/90">
-                        Submit Review
-                      </Button>
-                    </form>
-                  </CardContent>
-                </Card>
-              </motion.div>
+              <ReviewSection menuItemId={item._id} menuItemName={item.name} />
             </motion.div>
           </div>
         </section>

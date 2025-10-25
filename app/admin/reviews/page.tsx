@@ -2,44 +2,55 @@
 
 import { useState, useEffect } from "react"
 import { motion } from "framer-motion"
-import { Star, MessageSquare, Clock, CheckCircle, XCircle, AlertCircle, Filter, ChevronLeft, ChevronRight } from "lucide-react"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { 
+  Star, 
+  MessageSquare, 
+  User, 
+  Calendar, 
+  Filter, 
+  Search, 
+  CheckCircle, 
+  XCircle, 
+  Clock,
+  Loader2,
+  MoreHorizontal
+} from "lucide-react"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Badge } from "@/components/ui/badge"
 import { 
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
-import { adminApi } from "@/lib/api/admin"
-import { AdminReview, ReviewsResponse } from "@/lib/types/admin"
+  DropdownMenu, 
+  DropdownMenuContent, 
+  DropdownMenuItem, 
+  DropdownMenuTrigger 
+} from "@/components/ui/dropdown-menu"
+import { reviewApi } from "@/lib/api/review"
+import { Review, ReviewFilters } from "@/lib/types/review"
 import { useToast } from "@/hooks/use-toast"
-import { Loader2 } from "lucide-react"
+import { ConfirmationModal } from "@/components/ui/confirmation-modal"
 
-// Helper function to format date
-const formatDate = (dateString: string) => {
-  return new Date(dateString).toLocaleDateString('en-US', {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  })
+const statusConfig = {
+  pending: { color: "bg-yellow-100 text-yellow-700", icon: Clock, text: "Pending" },
+  approved: { color: "bg-green-100 text-green-700", icon: CheckCircle, text: "Approved" },
+  rejected: { color: "bg-red-100 text-red-700", icon: XCircle, text: "Rejected" },
 }
 
-export default function ReviewManagement() {
-  const [reviews, setReviews] = useState<AdminReview[]>([])
+export default function AdminReviewsPage() {
+  const [reviews, setReviews] = useState<Review[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const [statusFilter, setStatusFilter] = useState<string>("all")
+  const [searchQuery, setSearchQuery] = useState("")
+  const [statusFilter, setStatusFilter] = useState("all")
   const [currentPage, setCurrentPage] = useState(1)
   const [totalPages, setTotalPages] = useState(1)
-  const [totalReviews, setTotalReviews] = useState(0)
+  const [totalItems, setTotalItems] = useState(0)
+  const [updatingStatus, setUpdatingStatus] = useState<string | null>(null)
+  const [showStatusModal, setShowStatusModal] = useState(false)
+  const [selectedReview, setSelectedReview] = useState<Review | null>(null)
+  const [newStatus, setNewStatus] = useState<'approved' | 'rejected'>('approved')
   const { toast } = useToast()
-
-  const reviewsPerPage = 10
 
   useEffect(() => {
     fetchReviews()
@@ -48,277 +59,332 @@ export default function ReviewManagement() {
   const fetchReviews = async () => {
     try {
       setLoading(true)
-      const statusParam = statusFilter === "all" ? undefined : statusFilter
-      const response = await adminApi.getAllReviews(currentPage, reviewsPerPage, statusParam)
-      if (response.status === "success" && response.data) {
+      setError(null)
+      
+      const filters: ReviewFilters = {
+        page: currentPage,
+        limit: 10,
+        ...(statusFilter !== 'all' && { status: statusFilter as any }),
+      }
+      
+      const response = await reviewApi.getAllReviews(filters)
+      
+      if (response.success && response.data) {
         setReviews(response.data.reviews)
-        setTotalReviews(response.total)
-        setTotalPages(Math.ceil(response.total / reviewsPerPage))
+        setTotalPages(response.pagination?.totalPages || 1)
+        setTotalItems(response.pagination?.totalItems || 0)
+      } else {
+        throw new Error(response.message || 'Failed to fetch reviews')
       }
     } catch (err) {
-      console.error('Error fetching reviews:', err)
-      setError(err instanceof Error ? err.message : 'Failed to load reviews')
+      const errorMessage = err instanceof Error ? err.message : 'Failed to fetch reviews'
+      setError(errorMessage)
+      toast({
+        title: "Error",
+        description: errorMessage,
+        variant: "destructive",
+      })
     } finally {
       setLoading(false)
     }
   }
 
-  const getStatusIcon = (status: string) => {
-    switch (status) {
-      case 'approved':
-        return <CheckCircle className="h-4 w-4 text-green-600" />
-      case 'rejected':
-        return <XCircle className="h-4 w-4 text-red-600" />
-      case 'pending':
-        return <Clock className="h-4 w-4 text-orange-600" />
-      default:
-        return <AlertCircle className="h-4 w-4 text-gray-600" />
+  const handleStatusUpdate = async (reviewId: string, status: 'approved' | 'rejected') => {
+    try {
+      setUpdatingStatus(reviewId)
+      await reviewApi.updateReviewStatus(reviewId, { status })
+      await fetchReviews() // Refresh reviews
+      setShowStatusModal(false)
+      toast({
+        title: "Status updated",
+        description: `Review ${status} successfully`,
+      })
+    } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : 'Failed to update status'
+      toast({
+        title: "Error",
+        description: errorMessage,
+        variant: "destructive",
+      })
+    } finally {
+      setUpdatingStatus(null)
     }
   }
 
-  const getStatusBadgeVariant = (status: string) => {
-    switch (status) {
-      case 'approved':
-        return 'default' as const
-      case 'rejected':
-        return 'destructive' as const
-      case 'pending':
-        return 'secondary' as const
-      default:
-        return 'outline' as const
-    }
+  const handleStatusChange = (review: Review, status: 'approved' | 'rejected') => {
+    setSelectedReview(review)
+    setNewStatus(status)
+    setShowStatusModal(true)
   }
 
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.1,
-      },
-    },
+  const formatDate = (dateString: string) => {
+    return new Date(dateString).toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    })
   }
 
-  const itemVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: { opacity: 1, y: 0 },
+  const getStatusInfo = (status: string) => {
+    return statusConfig[status as keyof typeof statusConfig] || statusConfig.pending
+  }
+
+  const filteredReviews = reviews.filter((review) => {
+    const matchesSearch = 
+      (typeof review.user === 'object' ? review.user.fullName : 'Unknown User')
+        .toLowerCase()
+        .includes(searchQuery.toLowerCase()) ||
+      (typeof review.menuItem === 'object' ? review.menuItem.name : 'Unknown Item')
+        .toLowerCase()
+        .includes(searchQuery.toLowerCase()) ||
+      review.comment.toLowerCase().includes(searchQuery.toLowerCase())
+    
+    return matchesSearch
+  })
+
+  const renderStars = (rating: number) => {
+    return Array.from({ length: 5 }, (_, i) => (
+      <Star
+        key={i}
+        className={`h-4 w-4 ${
+          i < rating ? 'text-yellow-400 fill-current' : 'text-gray-300'
+        }`}
+      />
+    ))
   }
 
   if (loading) {
     return (
-      <div className="flex justify-center items-center py-12">
-        <Loader2 className="h-8 w-8 animate-spin" />
-        <span className="ml-2">Loading reviews...</span>
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="flex items-center gap-2">
+          <Loader2 className="h-6 w-6 animate-spin" />
+          <span>Loading reviews...</span>
+        </div>
       </div>
     )
   }
 
   if (error) {
     return (
-      <div className="flex justify-center items-center py-12">
+      <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
-          <p className="text-red-600 mb-4">Failed to load reviews</p>
-          <p className="text-muted-foreground">{error}</p>
+          <p className="text-red-600 mb-4">{error}</p>
+          <Button onClick={fetchReviews}>Try Again</Button>
         </div>
       </div>
     )
   }
 
   return (
-    <div className="space-y-8">
-      {/* Header */}
-      <div>
-        <h1 className="text-3xl font-bold text-foreground">Review Management</h1>
-        <p className="text-muted-foreground mt-1">Manage customer reviews and ratings</p>
+    <div className="min-h-screen bg-secondary/30">
+      <div className="container mx-auto px-4 py-8">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6 }}
+        >
+          <div className="mb-8">
+            <h1 className="text-4xl font-bold text-primary mb-2">Reviews Management</h1>
+            <p className="text-muted-foreground">
+              Manage customer reviews and ratings for menu items
+            </p>
+          </div>
+
+          {/* Filters */}
+          <Card className="mb-6">
+            <CardContent className="p-6">
+              <div className="flex flex-col md:flex-row gap-4">
+                <div className="flex-1">
+                  <div className="relative">
+                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
+                    <Input
+                      placeholder="Search reviews..."
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      className="pl-10"
+                    />
+                  </div>
+                </div>
+                <div className="w-full md:w-48">
+                  <Select value={statusFilter} onValueChange={setStatusFilter}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Filter by status" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All Status</SelectItem>
+                      <SelectItem value="pending">Pending</SelectItem>
+                      <SelectItem value="approved">Approved</SelectItem>
+                      <SelectItem value="rejected">Rejected</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Reviews List */}
+          <Card>
+            <CardHeader>
+              <div className="flex items-center justify-between">
+                <CardTitle className="text-2xl">Reviews ({totalItems})</CardTitle>
+                <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <span>Page {currentPage} of {totalPages}</span>
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent>
+              {filteredReviews.length === 0 ? (
+                <div className="text-center py-12">
+                  <MessageSquare className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+                  <h3 className="text-lg font-semibold mb-2">No reviews found</h3>
+                  <p className="text-muted-foreground">
+                    {searchQuery || statusFilter !== 'all' 
+                      ? 'Try adjusting your filters' 
+                      : 'No reviews have been submitted yet'
+                    }
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  {filteredReviews.map((review) => {
+                    const statusInfo = getStatusInfo(review.status)
+                    const StatusIcon = statusInfo.icon
+                    const user = typeof review.user === 'object' ? review.user : null
+                    const menuItem = typeof review.menuItem === 'object' ? review.menuItem : null
+
+                    return (
+                      <motion.div
+                        key={review._id}
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.3 }}
+                      >
+                        <Card className="hover:shadow-md transition-shadow">
+                          <CardContent className="p-6">
+                            <div className="flex items-start justify-between">
+                              <div className="flex-1">
+                                <div className="flex items-center gap-3 mb-3">
+                                  <div className="flex items-center gap-2">
+                                    <User className="h-4 w-4 text-muted-foreground" />
+                                    <span className="font-semibold">
+                                      {user?.fullName || 'Unknown User'}
+                                    </span>
+                                  </div>
+                                  <Badge className={statusInfo.color}>
+                                    <StatusIcon className="h-3 w-3 mr-1" />
+                                    {statusInfo.text}
+                                  </Badge>
+                                </div>
+
+                                <div className="mb-3">
+                                  <div className="flex items-center gap-2 mb-2">
+                                    <span className="text-sm text-muted-foreground">Rating:</span>
+                                    <div className="flex items-center gap-1">
+                                      {renderStars(review.rating)}
+                                    </div>
+                                    <span className="text-sm font-medium">({review.rating}/5)</span>
+                                  </div>
+                                  <div className="flex items-center gap-2 mb-2">
+                                    <span className="text-sm text-muted-foreground">Item:</span>
+                                    <span className="font-medium">
+                                      {menuItem?.name || 'Unknown Item'}
+                                    </span>
+                                    <span className="text-sm text-muted-foreground">
+                                      (₦{menuItem?.price?.toLocaleString() || 'N/A'})
+                                    </span>
+                                  </div>
+                                </div>
+
+                                <div className="mb-3">
+                                  <p className="text-sm text-muted-foreground mb-1">Comment:</p>
+                                  <p className="text-sm leading-relaxed">{review.comment}</p>
+                                </div>
+
+                                <div className="flex items-center gap-4 text-xs text-muted-foreground">
+                                  <div className="flex items-center gap-1">
+                                    <Calendar className="h-3 w-3" />
+                                    {formatDate(review.createdAt)}
+                                  </div>
+                                </div>
+                              </div>
+
+                              <div className="flex items-center gap-2 ml-4">
+                                {review.status === 'pending' && (
+                                  <>
+                                    <Button
+                                      size="sm"
+                                      variant="outline"
+                                      onClick={() => handleStatusChange(review, 'approved')}
+                                      disabled={updatingStatus === review._id}
+                                      className="text-green-600 hover:text-green-700 hover:bg-green-50"
+                                    >
+                                      {updatingStatus === review._id ? (
+                                        <Loader2 className="h-4 w-4 animate-spin" />
+                                      ) : (
+                                        'Approve'
+                                      )}
+                                    </Button>
+                                    <Button
+                                      size="sm"
+                                      variant="outline"
+                                      onClick={() => handleStatusChange(review, 'rejected')}
+                                      disabled={updatingStatus === review._id}
+                                      className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                                    >
+                                      Reject
+                                    </Button>
+                                  </>
+                                )}
+                              </div>
+                            </div>
+                          </CardContent>
+                        </Card>
+                      </motion.div>
+                    )
+                  })}
+                </div>
+              )}
+
+              {/* Pagination */}
+              {totalPages > 1 && (
+                <div className="flex items-center justify-center gap-2 mt-6">
+                  <Button
+                    variant="outline"
+                    onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
+                    disabled={currentPage === 1}
+                  >
+                    Previous
+                  </Button>
+                  <span className="text-sm text-muted-foreground">
+                    Page {currentPage} of {totalPages}
+                  </span>
+                  <Button
+                    variant="outline"
+                    onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
+                    disabled={currentPage === totalPages}
+                  >
+                    Next
+                  </Button>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </motion.div>
       </div>
 
-      {/* Stats Cards */}
-      <motion.div
-        variants={containerVariants}
-        initial="hidden"
-        animate="visible"
-        className="grid gap-6 md:grid-cols-2 lg:grid-cols-4"
-      >
-        <motion.div variants={itemVariants}>
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">Total Reviews</CardTitle>
-              <MessageSquare className="h-5 w-5 text-blue-600" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-foreground">{totalReviews}</div>
-              <p className="text-xs text-muted-foreground mt-1">All reviews</p>
-            </CardContent>
-          </Card>
-        </motion.div>
-
-        <motion.div variants={itemVariants}>
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">Pending Reviews</CardTitle>
-              <Clock className="h-5 w-5 text-orange-600" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-foreground">
-                {reviews.filter(review => review.status === 'pending').length}
-              </div>
-              <p className="text-xs text-muted-foreground mt-1">Awaiting approval</p>
-            </CardContent>
-          </Card>
-        </motion.div>
-
-        <motion.div variants={itemVariants}>
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">Approved Reviews</CardTitle>
-              <CheckCircle className="h-5 w-5 text-green-600" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-foreground">
-                {reviews.filter(review => review.status === 'approved').length}
-              </div>
-              <p className="text-xs text-muted-foreground mt-1">Published reviews</p>
-            </CardContent>
-          </Card>
-        </motion.div>
-
-        <motion.div variants={itemVariants}>
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">Rejected Reviews</CardTitle>
-              <XCircle className="h-5 w-5 text-red-600" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-foreground">
-                {reviews.filter(review => review.status === 'rejected').length}
-              </div>
-              <p className="text-xs text-muted-foreground mt-1">Not published</p>
-            </CardContent>
-          </Card>
-        </motion.div>
-      </motion.div>
-
-      {/* Filters */}
-      <Card>
-        <CardContent className="pt-6">
-          <div className="flex flex-col md:flex-row gap-4">
-            <div className="flex gap-2">
-              <Select value={statusFilter} onValueChange={setStatusFilter}>
-                <SelectTrigger className="w-40">
-                  <SelectValue placeholder="Filter by status" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Reviews</SelectItem>
-                  <SelectItem value="pending">Pending</SelectItem>
-                  <SelectItem value="approved">Approved</SelectItem>
-                  <SelectItem value="rejected">Rejected</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Reviews List */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Reviews ({reviews.length})</CardTitle>
-          <CardDescription>Manage customer reviews and ratings</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-6">
-            {reviews.map((review) => (
-              <motion.div
-                key={review._id}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="p-6 rounded-lg border border-border hover:bg-secondary/50 transition-colors"
-              >
-                <div className="flex items-start justify-between mb-4">
-                  <div className="flex items-start gap-4">
-                    <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
-                      <span className="text-primary font-semibold text-lg">
-                        {review.user.fullName.charAt(0).toUpperCase()}
-                      </span>
-                    </div>
-                    <div className="flex-1">
-                      <div className="flex items-center gap-2 mb-1">
-                        <h3 className="font-medium text-foreground">{review.user.fullName}</h3>
-                        <Badge variant={getStatusBadgeVariant(review.status)} className="flex items-center gap-1">
-                          {getStatusIcon(review.status)}
-                          {review.status.charAt(0).toUpperCase() + review.status.slice(1)}
-                        </Badge>
-                      </div>
-                      <div className="flex items-center gap-4 text-sm text-muted-foreground mb-2">
-                        <span>Reviewed: {review.menuItem.name}</span>
-                        <span>•</span>
-                        <span>{formatDate(review.createdAt)}</span>
-                      </div>
-                      <div className="flex items-center gap-1 mb-3">
-                        {[...Array(5)].map((_, i) => (
-                          <Star
-                            key={i}
-                            className={`h-4 w-4 ${
-                              i < review.rating ? "fill-yellow-400 text-yellow-400" : "text-gray-300"
-                            }`}
-                          />
-                        ))}
-                        <span className="text-sm text-muted-foreground ml-2">{review.rating}/5</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                
-                <div className="bg-secondary/30 p-4 rounded-lg">
-                  <p className="text-foreground leading-relaxed">{review.comment}</p>
-                </div>
-                
-                {review.updatedAt !== review.createdAt && (
-                  <div className="mt-3 text-xs text-muted-foreground">
-                    Last updated: {formatDate(review.updatedAt)}
-                  </div>
-                )}
-              </motion.div>
-            ))}
-            
-            {reviews.length === 0 && (
-              <div className="text-center py-8 text-muted-foreground">
-                <MessageSquare className="h-12 w-12 mx-auto mb-4 opacity-50" />
-                <p>No reviews found matching your criteria</p>
-              </div>
-            )}
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Pagination */}
-      {totalPages > 1 && (
-        <div className="flex items-center justify-between">
-          <div className="text-sm text-muted-foreground">
-            Showing {((currentPage - 1) * reviewsPerPage) + 1} to {Math.min(currentPage * reviewsPerPage, totalReviews)} of {totalReviews} reviews
-          </div>
-          <div className="flex gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
-              disabled={currentPage === 1}
-            >
-              <ChevronLeft className="h-4 w-4 mr-2" />
-              Previous
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
-              disabled={currentPage === totalPages}
-            >
-              Next
-              <ChevronRight className="h-4 w-4 ml-2" />
-            </Button>
-          </div>
-        </div>
-      )}
+      <ConfirmationModal
+        isOpen={showStatusModal}
+        onClose={() => setShowStatusModal(false)}
+        onConfirm={() => selectedReview && handleStatusUpdate(selectedReview._id, newStatus)}
+        title={`${newStatus === 'approved' ? 'Approve' : 'Reject'} Review`}
+        description={`Are you sure you want to ${newStatus} this review? This action will ${newStatus === 'approved' ? 'make it visible to customers' : 'hide it from customers'}.`}
+        confirmText={newStatus === 'approved' ? 'Approve' : 'Reject'}
+        cancelText="Cancel"
+        variant={newStatus === 'approved' ? 'default' : 'destructive'}
+        isLoading={updatingStatus === selectedReview?._id}
+      />
     </div>
   )
 }

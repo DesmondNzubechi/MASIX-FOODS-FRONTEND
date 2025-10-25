@@ -14,21 +14,30 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Separator } from "@/components/ui/separator"
-import { ShoppingBag, MapPin, Phone, User, CreditCard } from "lucide-react"
+import { ShoppingBag, MapPin, Phone, User, CreditCard, Loader2 } from "lucide-react"
 import { useCart } from "@/lib/cart-context"
 import { useToast } from "@/hooks/use-toast"
+import { orderApi } from "@/lib/api/order"
+import { CreateOrderRequest } from "@/lib/types/order"
+import { useAuth } from "@/lib/auth-context"
 
 export default function CheckoutPage() {
   const { items, totalItems, totalPrice, clearCart } = useCart()
   const router = useRouter()
   const { toast } = useToast()
+  const { user } = useAuth()
 
   const [formData, setFormData] = useState({
     name: "",
     phone: "",
     address: "",
+    city: "",
+    state: "",
+    country: "Nigeria",
+    zipCode: "",
     deliveryNote: "",
   })
+  const [isPlacingOrder, setIsPlacingOrder] = useState(false)
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setFormData({
@@ -37,20 +46,70 @@ export default function CheckoutPage() {
     })
   }
 
-  const handlePlaceOrder = (e: React.FormEvent) => {
+  const handlePlaceOrder = async (e: React.FormEvent) => {
     e.preventDefault()
+    setIsPlacingOrder(true)
 
-    // Simulate order placement
-    toast({
-      title: "Order placed successfully!",
-      description: "Your delicious meal will be delivered within 30 minutes.",
-    })
+    try {
+      // Prepare order data
+      const orderData: CreateOrderRequest = {
+        items: items.map(item => ({
+          menuItem: item.id, // This will be the menu item ID
+          quantity: item.quantity,
+          price: item.price,
+          name: item.name,
+          specialInstructions: item.specialInstructions || undefined
+        })),
+        deliveryAddress: {
+          street: formData.address,
+          city: formData.city,
+          state: formData.state,
+          country: formData.country,
+          zipCode: formData.zipCode,
+          phoneNumber: formData.phone,
+          deliveryInstructions: formData.deliveryNote || undefined
+        },
+        orderType: "delivery",
+        paymentMethod: "paystack",
+        deliveryFee: 0,
+        // Include customer info for unauthenticated users
+        ...(user ? {} : {
+          customerInfo: {
+            fullName: formData.name,
+            email: "", // You might want to add email field to the form
+            phoneNumber: formData.phone
+          }
+        })
+      }
 
-    // Clear cart and redirect
-    clearCart()
-    setTimeout(() => {
-      router.push("/")
-    }, 2000)
+      const response = await orderApi.createOrder(orderData)
+      
+      if (response.data?.payment?.authorizationUrl) {
+        // Redirect to payment if using Paystack
+        window.location.href = response.data.payment.authorizationUrl
+      } else {
+        // Order placed successfully
+        toast({
+          title: "Order placed successfully!",
+          description: "Your delicious meal will be delivered within 30 minutes.",
+        })
+
+        // Clear cart and redirect
+        clearCart()
+        setTimeout(() => {
+          router.push("/dashboard/orders")
+        }, 2000)
+      }
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : 'Failed to place order'
+      toast({
+        title: "Error",
+        description: errorMessage,
+        variant: "destructive",
+      })
+    } finally {
+      setIsPlacingOrder(false)
+    }
   }
 
   if (items.length === 0) {
@@ -81,8 +140,7 @@ export default function CheckoutPage() {
     )
   }
 
-  const deliveryFee = 500
-  const totalAmount = totalPrice + deliveryFee
+  const totalAmount = totalPrice
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -137,17 +195,80 @@ export default function CheckoutPage() {
                         <div>
                           <Label htmlFor="address" className="flex items-center gap-2 mb-2">
                             <MapPin className="h-4 w-4" />
-                            Delivery Address
+                            Street Address
                           </Label>
                           <Textarea
                             id="address"
                             name="address"
-                            placeholder="Enter your complete delivery address"
+                            placeholder="Enter your street address"
                             value={formData.address}
                             onChange={handleInputChange}
-                            rows={3}
+                            rows={2}
                             required
                           />
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          <div>
+                            <Label htmlFor="city" className="mb-2 block">
+                              City
+                            </Label>
+                            <Input
+                              id="city"
+                              name="city"
+                              type="text"
+                              placeholder="Enter your city"
+                              value={formData.city}
+                              onChange={handleInputChange}
+                              required
+                            />
+                          </div>
+
+                          <div>
+                            <Label htmlFor="state" className="mb-2 block">
+                              State
+                            </Label>
+                            <Input
+                              id="state"
+                              name="state"
+                              type="text"
+                              placeholder="Enter your state"
+                              value={formData.state}
+                              onChange={handleInputChange}
+                              required
+                            />
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          <div>
+                            <Label htmlFor="country" className="mb-2 block">
+                              Country
+                            </Label>
+                            <Input
+                              id="country"
+                              name="country"
+                              type="text"
+                              value={formData.country}
+                              onChange={handleInputChange}
+                              required
+                            />
+                          </div>
+
+                          <div>
+                            <Label htmlFor="zipCode" className="mb-2 block">
+                              ZIP Code
+                            </Label>
+                            <Input
+                              id="zipCode"
+                              name="zipCode"
+                              type="text"
+                              placeholder="Enter your ZIP code"
+                              value={formData.zipCode}
+                              onChange={handleInputChange}
+                              required
+                            />
+                          </div>
                         </div>
 
                         <div>
@@ -174,12 +295,23 @@ export default function CheckoutPage() {
                           Payment Method
                         </h3>
                         <div className="p-4 bg-secondary/30 rounded-lg">
-                          <p className="text-sm text-muted-foreground">Payment on delivery - Cash or POS available</p>
+                          <p className="text-sm text-muted-foreground">Paystack - Transfer, Card, USD payments accepted</p>
                         </div>
                       </div>
 
-                      <Button type="submit" className="w-full bg-accent hover:bg-accent/90 text-lg py-6">
-                        Place Order - ₦{totalAmount.toLocaleString()}
+                      <Button 
+                        type="submit" 
+                        className="w-full bg-accent hover:bg-accent/90 text-lg py-6"
+                        disabled={isPlacingOrder}
+                      >
+                        {isPlacingOrder ? (
+                          <>
+                            <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                            Placing Order...
+                          </>
+                        ) : (
+                          `Place Order - ₦${totalAmount.toLocaleString()}`
+                        )}
                       </Button>
                     </form>
                   </CardContent>
@@ -227,10 +359,6 @@ export default function CheckoutPage() {
                         <div className="flex items-center justify-between text-sm">
                           <span className="text-muted-foreground">Subtotal ({totalItems} items)</span>
                           <span className="font-semibold">₦{totalPrice.toLocaleString()}</span>
-                        </div>
-                        <div className="flex items-center justify-between text-sm">
-                          <span className="text-muted-foreground">Delivery Fee</span>
-                          <span className="font-semibold">₦{deliveryFee.toLocaleString()}</span>
                         </div>
 
                         <Separator />

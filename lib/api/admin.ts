@@ -25,7 +25,13 @@ const handleApiResponse = async (response: Response) => {
   
   // Check for HTTP errors first
   if (!response.ok) {
-    const errorMessage = data.message || data.error?.message || 'An error occurred'
+    let errorMessage = data.message || data.error?.message || 'An error occurred'
+    
+    // Handle specific timeout errors
+    if (errorMessage.includes('buffering timed out') || errorMessage.includes('timeout')) {
+      errorMessage = 'Database query timed out. Please try again or contact support if the issue persists.'
+    }
+    
     throw new Error(errorMessage)
   }
   
@@ -35,7 +41,13 @@ const handleApiResponse = async (response: Response) => {
   } else if (data.status === 'error' || data.status === 'fail') {
     data.success = false
     // For failed responses, throw an error
-    const errorMessage = data.message || 'An error occurred'
+    let errorMessage = data.message || 'An error occurred'
+    
+    // Handle specific timeout errors
+    if (errorMessage.includes('buffering timed out') || errorMessage.includes('timeout')) {
+      errorMessage = 'Database query timed out. Please try again or contact support if the issue persists.'
+    }
+    
     throw new Error(errorMessage)
   }
   
@@ -45,15 +57,28 @@ const handleApiResponse = async (response: Response) => {
 export const adminApi = {
   // Dashboard Overview
   getDashboardOverview: async (): Promise<DashboardResponse> => {
-    const response = await fetch(`${BASE_URL}/dashboard`, {
-      method: 'GET',
-      credentials: 'include',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-    });
-
-    return handleApiResponse<DashboardResponse>(response);
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 15000); // 15 second timeout
+    
+    try {
+      const response = await fetch(`${BASE_URL}/dashboard`, {
+        method: 'GET',
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        signal: controller.signal,
+      });
+      
+      clearTimeout(timeoutId);
+      return handleApiResponse<DashboardResponse>(response);
+    } catch (error) {
+      clearTimeout(timeoutId);
+      if (error instanceof Error && error.name === 'AbortError') {
+        throw new Error('Request timed out. Please try again.');
+      }
+      throw error;
+    }
   },
 
   // Complete Analytics

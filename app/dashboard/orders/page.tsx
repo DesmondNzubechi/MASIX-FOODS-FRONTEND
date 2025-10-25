@@ -1,75 +1,144 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { motion } from "framer-motion"
-import { Clock, CheckCircle, XCircle, ChevronDown, ChevronUp } from "lucide-react"
+import { Clock, CheckCircle, XCircle, ChevronDown, ChevronUp, Loader2 } from "lucide-react"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { orderApi } from "@/lib/api/order"
+import { Order } from "@/lib/types/order"
+import { useToast } from "@/hooks/use-toast"
+import { ConfirmationModal } from "@/components/ui/confirmation-modal"
 
-const currentOrders = [
-  {
-    id: "ORD-2024-005",
-    items: [
-      { name: "Jollof Rice", quantity: 2, price: 1500 },
-      { name: "Chicken Soup", quantity: 1, price: 1500 },
-    ],
-    total: 4500,
-    date: "2024-01-20",
-    status: "in-progress",
-    estimatedDelivery: "30-45 mins",
-  },
-  {
-    id: "ORD-2024-004",
-    items: [
-      { name: "Fried Rice", quantity: 1, price: 1800 },
-      { name: "Vegetable Soup", quantity: 1, price: 2000 },
-    ],
-    total: 3800,
-    date: "2024-01-19",
-    status: "preparing",
-    estimatedDelivery: "45-60 mins",
-  },
-]
+// Helper function to categorize orders
+const categorizeOrders = (orders: Order[]) => {
+  const currentStatuses = ['pending', 'confirmed', 'preparing', 'ready']
+  const pastStatuses = ['delivered', 'picked_up', 'cancelled']
+  
+  return {
+    current: orders.filter(order => currentStatuses.includes(order.status)),
+    past: orders.filter(order => pastStatuses.includes(order.status))
+  }
+}
 
-const pastOrders = [
-  {
-    id: "ORD-2024-003",
-    items: [
-      { name: "Egusi Soup", quantity: 2, price: 2200 },
-      { name: "Ofada Rice", quantity: 1, price: 1600 },
-    ],
-    total: 6000,
-    date: "2024-01-18",
-    status: "delivered",
-    deliveredAt: "2024-01-18 14:30",
-  },
-  {
-    id: "ORD-2024-002",
-    items: [
-      { name: "Jollof Rice", quantity: 1, price: 1500 },
-      { name: "Chicken Soup", quantity: 2, price: 1500 },
-    ],
-    total: 4500,
-    date: "2024-01-15",
-    status: "delivered",
-    deliveredAt: "2024-01-15 19:15",
-  },
-  {
-    id: "ORD-2024-001",
-    items: [
-      { name: "Fried Rice", quantity: 1, price: 1800 },
-      { name: "Vegetable Soup", quantity: 1, price: 2000 },
-    ],
-    total: 3800,
-    date: "2024-01-12",
-    status: "cancelled",
-    cancelledAt: "2024-01-12 12:00",
-  },
-]
+// Helper function to get customer info
+const getCustomerInfo = (order: Order) => {
+  // Check if order has user info (authenticated user)
+  if (order.user && order.user.fullName) {
+    return {
+      name: order.user.fullName,
+      email: order.user.email || 'N/A',
+      phone: order.user.phoneNumber || 'N/A'
+    }
+  }
+  // Check if order has customerInfo (guest user)
+  if (order.customerInfo && order.customerInfo.fullName) {
+    return {
+      name: order.customerInfo.fullName,
+      email: order.customerInfo.email || 'N/A',
+      phone: order.customerInfo.phoneNumber || 'N/A'
+    }
+  }
+  return {
+    name: 'Guest User',
+    email: 'N/A',
+    phone: 'N/A'
+  }
+}
 
-function OrderCard({ order, isPast = false }: { order: any; isPast?: boolean }) {
+function OrderCard({ order, isPast = false, onCancelOrder }: { 
+  order: Order; 
+  isPast?: boolean;
+  onCancelOrder?: (orderId: string) => void;
+}) {
   const [expanded, setExpanded] = useState(false)
+  const [isCancelling, setIsCancelling] = useState(false)
+  const [showCancelModal, setShowCancelModal] = useState(false)
+  const { toast } = useToast()
+
+  const formatDate = (dateString: string) => {
+    return new Date(dateString).toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    })
+  }
+
+  const getStatusConfig = (status: string) => {
+    switch (status) {
+      case 'delivered':
+      case 'picked_up':
+        return { 
+          color: "bg-green-100 text-green-700", 
+          icon: CheckCircle, 
+          text: status === 'delivered' ? 'Delivered' : 'Picked Up' 
+        }
+      case 'pending':
+        return { 
+          color: "bg-yellow-100 text-yellow-700", 
+          icon: Clock, 
+          text: 'Pending' 
+        }
+      case 'confirmed':
+        return { 
+          color: "bg-blue-100 text-blue-700", 
+          icon: Clock, 
+          text: 'Confirmed' 
+        }
+      case 'preparing':
+        return { 
+          color: "bg-orange-100 text-orange-700", 
+          icon: Clock, 
+          text: 'Preparing' 
+        }
+      case 'ready':
+        return { 
+          color: "bg-purple-100 text-purple-700", 
+          icon: Clock, 
+          text: 'Ready' 
+        }
+      case 'cancelled':
+        return { 
+          color: "bg-red-100 text-red-700", 
+          icon: XCircle, 
+          text: 'Cancelled' 
+        }
+      default:
+        return { 
+          color: "bg-gray-100 text-gray-700", 
+          icon: Clock, 
+          text: status 
+        }
+    }
+  }
+
+  const handleCancelOrder = async () => {
+    if (!onCancelOrder) return
+    
+    setIsCancelling(true)
+    try {
+      await onCancelOrder(order._id)
+      setShowCancelModal(false)
+      toast({
+        title: "Order cancelled",
+        description: "Your order has been cancelled successfully.",
+      })
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to cancel order. Please try again.",
+        variant: "destructive",
+      })
+    } finally {
+      setIsCancelling(false)
+    }
+  }
+
+  const statusConfig = getStatusConfig(order.status)
+  const StatusIcon = statusConfig.icon
 
   return (
     <Card>
@@ -79,45 +148,19 @@ function OrderCard({ order, isPast = false }: { order: any; isPast?: boolean }) 
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
               <div className="flex items-center gap-2 mb-2">
-                <h3 className="font-semibold text-foreground">{order.id}</h3>
-                {order.status === "delivered" && (
-                  <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-700">
-                    <CheckCircle className="h-3 w-3" />
-                    Delivered
-                  </span>
-                )}
-                {order.status === "in-progress" && (
-                  <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-700">
-                    <Clock className="h-3 w-3" />
-                    In Progress
-                  </span>
-                )}
-                {order.status === "preparing" && (
-                  <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium bg-yellow-100 text-yellow-700">
-                    <Clock className="h-3 w-3" />
-                    Preparing
-                  </span>
-                )}
-                {order.status === "cancelled" && (
-                  <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium bg-red-100 text-red-700">
-                    <XCircle className="h-3 w-3" />
-                    Cancelled
-                  </span>
-                )}
+                <h3 className="font-semibold text-foreground">#{order._id.slice(-8)}</h3>
+                <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${statusConfig.color}`}>
+                  <StatusIcon className="h-3 w-3" />
+                  {statusConfig.text}
+                </span>
               </div>
-              <p className="text-sm text-muted-foreground">Ordered on {order.date}</p>
-              {!isPast && order.estimatedDelivery && (
-                <p className="text-sm text-primary font-medium mt-1">Est. delivery: {order.estimatedDelivery}</p>
-              )}
-              {isPast && order.deliveredAt && (
-                <p className="text-sm text-muted-foreground mt-1">Delivered: {order.deliveredAt}</p>
-              )}
-              {isPast && order.cancelledAt && (
-                <p className="text-sm text-muted-foreground mt-1">Cancelled: {order.cancelledAt}</p>
-              )}
+              <p className="text-sm text-muted-foreground">Ordered on {formatDate(order.createdAt)}</p>
+              <p className="text-sm text-muted-foreground mt-1">
+                Status: {statusConfig.text}
+              </p>
             </div>
             <div className="flex items-center gap-4">
-              <p className="text-xl font-bold text-foreground">₦{order.total.toLocaleString()}</p>
+              <p className="text-xl font-bold text-foreground">₦{order.totalAmount.toLocaleString()}</p>
             </div>
           </div>
 
@@ -127,9 +170,27 @@ function OrderCard({ order, isPast = false }: { order: any; isPast?: boolean }) 
               {order.items.length} item{order.items.length > 1 ? "s" : ""}
             </p>
             {!expanded && (
-              <p className="text-sm text-foreground">
-                {order.items.map((item: any) => `${item.name} (${item.quantity})`).join(", ")}
-              </p>
+              <div className="flex items-center gap-2 flex-wrap">
+                {order.items.slice(0, 3).map((item, index) => (
+                  <div key={index} className="flex items-center gap-2">
+                    {item.menuItem.images && item.menuItem.images.length > 0 && (
+                      <img
+                        src={item.menuItem.images[0]}
+                        alt={item.name}
+                        className="w-8 h-8 rounded object-cover"
+                      />
+                    )}
+                    <span className="text-sm text-foreground">
+                      {item.name} ({item.quantity})
+                    </span>
+                  </div>
+                ))}
+                {order.items.length > 3 && (
+                  <span className="text-sm text-muted-foreground">
+                    +{order.items.length - 3} more
+                  </span>
+                )}
+              </div>
             )}
           </div>
 
@@ -141,18 +202,30 @@ function OrderCard({ order, isPast = false }: { order: any; isPast?: boolean }) 
               exit={{ opacity: 0, height: 0 }}
               className="border-t pt-4 space-y-3"
             >
-              {order.items.map((item: any, index: number) => (
-                <div key={index} className="flex justify-between items-center">
-                  <div>
+              {order.items.map((item, index) => (
+                <div key={index} className="flex items-center gap-3 p-3 bg-secondary/30 rounded-lg">
+                  {item.menuItem.images && item.menuItem.images.length > 0 && (
+                    <img
+                      src={item.menuItem.images[0]}
+                      alt={item.name}
+                      className="w-12 h-12 rounded object-cover flex-shrink-0"
+                    />
+                  )}
+                  <div className="flex-1">
                     <p className="font-medium text-foreground">{item.name}</p>
                     <p className="text-sm text-muted-foreground">Quantity: {item.quantity}</p>
+                    {item.specialInstructions && (
+                      <p className="text-xs text-muted-foreground italic">
+                        Note: {item.specialInstructions}
+                      </p>
+                    )}
                   </div>
                   <p className="font-medium text-foreground">₦{(item.price * item.quantity).toLocaleString()}</p>
                 </div>
               ))}
               <div className="border-t pt-3 flex justify-between items-center">
                 <p className="font-semibold text-foreground">Total</p>
-                <p className="font-bold text-lg text-foreground">₦{order.total.toLocaleString()}</p>
+                <p className="font-bold text-lg text-foreground">₦{order.totalAmount.toLocaleString()}</p>
               </div>
             </motion.div>
           )}
@@ -172,9 +245,14 @@ function OrderCard({ order, isPast = false }: { order: any; isPast?: boolean }) 
                 </>
               )}
             </Button>
-            {!isPast && (
-              <Button variant="outline" size="sm" className="flex-1 bg-transparent">
-                Track Order
+            {!isPast && order.status === 'pending' && (
+              <Button 
+                variant="outline" 
+                size="sm" 
+                onClick={() => setShowCancelModal(true)}
+                className="flex-1 bg-transparent text-red-600 hover:text-red-700 hover:bg-red-50"
+              >
+                Cancel Order
               </Button>
             )}
             {isPast && order.status === "delivered" && (
@@ -185,11 +263,103 @@ function OrderCard({ order, isPast = false }: { order: any; isPast?: boolean }) 
           </div>
         </div>
       </CardContent>
+      
+      <ConfirmationModal
+        isOpen={showCancelModal}
+        onClose={() => setShowCancelModal(false)}
+        onConfirm={handleCancelOrder}
+        title="Cancel Order"
+        description={`Are you sure you want to cancel order #${order._id.slice(-8)}? This action cannot be undone.`}
+        confirmText="Cancel Order"
+        cancelText="Keep Order"
+        variant="destructive"
+        isLoading={isCancelling}
+      />
     </Card>
   )
 }
 
 export default function OrdersPage() {
+  const [orders, setOrders] = useState<Order[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+  const { toast } = useToast()
+
+  useEffect(() => {
+    fetchOrders()
+  }, [])
+
+  const fetchOrders = async () => {
+    try {
+      setLoading(true)
+      setError(null)
+      const response = await orderApi.getMyOrders()
+      if (response.data?.orders) {
+        setOrders(response.data.orders)
+      }
+    } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : 'Failed to fetch orders'
+      setError(errorMessage)
+      toast({
+        title: "Error",
+        description: errorMessage,
+        variant: "destructive",
+      })
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const handleCancelOrder = async (orderId: string) => {
+    try {
+      await orderApi.cancelOrder(orderId)
+      // Refresh orders after cancellation
+      await fetchOrders()
+    } catch (err) {
+      throw err // Re-throw to be handled by OrderCard
+    }
+  }
+
+  const { current, past } = categorizeOrders(orders)
+
+  if (loading) {
+    return (
+      <div className="space-y-6">
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
+          <h1 className="text-3xl font-bold text-foreground mb-2">My Orders</h1>
+          <p className="text-muted-foreground">Track and manage your orders</p>
+        </motion.div>
+        
+        <div className="flex items-center justify-center py-12">
+          <div className="flex items-center gap-2">
+            <Loader2 className="h-6 w-6 animate-spin" />
+            <span>Loading orders...</span>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  if (error) {
+    return (
+      <div className="space-y-6">
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
+          <h1 className="text-3xl font-bold text-foreground mb-2">My Orders</h1>
+          <p className="text-muted-foreground">Track and manage your orders</p>
+        </motion.div>
+        
+        <Card>
+          <CardContent className="p-12 text-center">
+            <XCircle className="h-12 w-12 text-red-500 mx-auto mb-4" />
+            <h3 className="text-lg font-semibold text-foreground mb-2">Error loading orders</h3>
+            <p className="text-muted-foreground mb-4">{error}</p>
+            <Button onClick={fetchOrders}>Try Again</Button>
+          </CardContent>
+        </Card>
+      </div>
+    )
+  }
+
   return (
     <div className="space-y-6">
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
@@ -200,13 +370,19 @@ export default function OrdersPage() {
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
         <Tabs defaultValue="current" className="w-full">
           <TabsList className="grid w-full max-w-md grid-cols-2">
-            <TabsTrigger value="current">Current Orders</TabsTrigger>
-            <TabsTrigger value="past">Past Orders</TabsTrigger>
+            <TabsTrigger value="current">Current Orders ({current.length})</TabsTrigger>
+            <TabsTrigger value="past">Past Orders ({past.length})</TabsTrigger>
           </TabsList>
 
           <TabsContent value="current" className="space-y-4 mt-6">
-            {currentOrders.length > 0 ? (
-              currentOrders.map((order) => <OrderCard key={order.id} order={order} />)
+            {current.length > 0 ? (
+              current.map((order) => (
+                <OrderCard 
+                  key={order._id} 
+                  order={order} 
+                  onCancelOrder={handleCancelOrder}
+                />
+              ))
             ) : (
               <Card>
                 <CardContent className="p-12 text-center">
@@ -219,8 +395,14 @@ export default function OrdersPage() {
           </TabsContent>
 
           <TabsContent value="past" className="space-y-4 mt-6">
-            {pastOrders.length > 0 ? (
-              pastOrders.map((order) => <OrderCard key={order.id} order={order} isPast />)
+            {past.length > 0 ? (
+              past.map((order) => (
+                <OrderCard 
+                  key={order._id} 
+                  order={order} 
+                  isPast 
+                />
+              ))
             ) : (
               <Card>
                 <CardContent className="p-12 text-center">

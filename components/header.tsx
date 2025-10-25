@@ -11,7 +11,7 @@ import { motion, AnimatePresence } from "framer-motion"
 
 export function Header() {
   const { totalItems } = useCart()
-  const { user, isAuthenticated, logout } = useAuth()
+  const { user, isAuthenticated, showLogoutModal } = useAuth()
   const [showUserMenu, setShowUserMenu] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
 
@@ -153,7 +153,7 @@ export function Header() {
                               size="sm"
                               className="w-full justify-start gap-2 text-red-600 hover:text-red-700 hover:bg-red-50"
                               onClick={() => {
-                                logout()
+                                showLogoutModal()
                                 setShowUserMenu(false)
                               }}
                             >

@@ -267,11 +267,13 @@ export default function AdminOverview() {
                       </div>
                       <div>
                         <p className="font-medium text-foreground">#{order._id.slice(-8)}</p>
-                        <p className="text-sm text-muted-foreground">{order.customerInfo.fullName}</p>
+                        <p className="text-sm text-muted-foreground">
+                          {order.user?.fullName || order.customerInfo?.fullName || 'Guest User'}
+                        </p>
                       </div>
                     </div>
                     <div className="hidden md:block text-sm text-muted-foreground max-w-xs truncate">
-                      {order.orderType} • {order.paymentStatus}
+                      {order.orderType} • {order.status}
                     </div>
                     <div className="flex items-center gap-4">
                       <Badge

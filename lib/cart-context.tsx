@@ -2,6 +2,7 @@
 
 import type React from "react"
 import { createContext, useContext, useState, useEffect } from "react"
+import { ConfirmationModal } from "@/components/ui/confirmation-modal"
 
 export interface CartItem {
   id: string
@@ -20,6 +21,7 @@ interface CartContextType {
   removeItem: (id: string) => void
   updateQuantity: (id: string, quantity: number) => void
   clearCart: () => void
+  showClearModal: () => void
   totalItems: number
   totalPrice: number
 }
@@ -29,6 +31,7 @@ const CartContext = createContext<CartContextType | undefined>(undefined)
 export function CartProvider({ children }: { children: React.ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([])
   const [isLoaded, setIsLoaded] = useState(false)
+  const [showClearConfirm, setShowClearConfirm] = useState(false)
 
   // Load cart from localStorage on mount
   useEffect(() => {
@@ -74,6 +77,11 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   const clearCart = () => {
     setItems([])
+    setShowClearConfirm(false)
+  }
+
+  const showClearModal = () => {
+    setShowClearConfirm(true)
   }
 
   const totalItems = items.reduce((sum, item) => sum + item.quantity, 0)
@@ -87,11 +95,22 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         removeItem,
         updateQuantity,
         clearCart,
+        showClearModal,
         totalItems,
         totalPrice,
       }}
     >
       {children}
+      <ConfirmationModal
+        isOpen={showClearConfirm}
+        onClose={() => setShowClearConfirm(false)}
+        onConfirm={clearCart}
+        title="Clear Cart"
+        description="Are you sure you want to remove all items from your cart? This action cannot be undone."
+        confirmText="Clear Cart"
+        cancelText="Keep Items"
+        variant="destructive"
+      />
     </CartContext.Provider>
   )
 }

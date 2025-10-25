@@ -4,7 +4,7 @@ import type React from "react"
 
 import { useState } from "react"
 import { motion } from "framer-motion"
-import { MapPin, Phone, Mail, Instagram, Facebook, Twitter, Send } from "lucide-react"
+import { MapPin, Phone, Mail, Instagram, Facebook, Twitter, Send, Loader2 } from "lucide-react"
 import Header from "@/components/header"
 import Footer from "@/components/footer"
 import { Button } from "@/components/ui/button"
@@ -12,24 +12,66 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { contactApi } from "@/lib/api/contact"
+import { ContactCreate } from "@/lib/types/contact"
+import { useToast } from "@/hooks/use-toast"
 
 export default function ContactPage() {
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<ContactCreate>({
     name: "",
     email: "",
+    phone: "",
+    subject: "",
     message: "",
+    category: "general",
+    source: "website",
   })
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const { toast } = useToast()
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    console.log("Form submitted:", formData)
-    // UI only - no backend
-    alert("Thank you for your message! We will get back to you soon.")
-    setFormData({ name: "", email: "", message: "" })
+    setIsSubmitting(true)
+    
+    try {
+      const response = await contactApi.submitContact(formData)
+      
+      if (response.status === 'success') {
+        toast({
+          title: "Message sent successfully!",
+          description: "Thank you for your message. We'll get back to you soon.",
+        })
+        setFormData({
+          name: "",
+          email: "",
+          phone: "",
+          subject: "",
+          message: "",
+          category: "general",
+          source: "website",
+        })
+      } else {
+        throw new Error(response.message || "Failed to send message")
+      }
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : "Failed to send message"
+      toast({
+        title: "Error",
+        description: errorMessage,
+        variant: "destructive",
+      })
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value })
+  }
+
+  const handleSelectChange = (name: string, value: string) => {
+    setFormData({ ...formData, [name]: value })
   }
 
   return (
@@ -75,13 +117,78 @@ export default function ContactPage() {
                   </CardHeader>
                   <CardContent>
                     <form onSubmit={handleSubmit} className="space-y-6">
+                      <div className="grid grid-cols-1 w-full md:grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                          <Label htmlFor="name">Name *</Label>
+                          <Input
+                            id="name"
+                            name="name"
+                            placeholder="Your full name"
+                            value={formData.name}
+                            onChange={handleChange}
+                            required
+                            className="rounded-lg"
+                          />
+                        </div>
+
+                        <div className="space-y-2">
+                          <Label htmlFor="email">Email *</Label>
+                          <Input
+                            id="email"
+                            name="email"
+                            type="email"
+                            placeholder="your.email@example.com"
+                            value={formData.email}
+                            onChange={handleChange}
+                            required
+                            className="rounded-lg"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 w-full md:grid-cols-2 gap-4">
+                        <div className="space-y-2 w-full">
+                          <Label htmlFor="phone">Phone *</Label>
+                          <Input
+                            id="phone"
+                            name="phone"
+                            type="tel"
+                            placeholder="+234 123 456 7890"
+                            value={formData.phone}
+                            onChange={handleChange}
+                            required
+                            className="rounded-lg"
+                          />
+                        </div>
+
+                        <div className="space-y-2 w-full">
+                          <Label htmlFor="category">Category</Label>
+                          <Select
+                            value={formData.category}
+                            onValueChange={(value) => handleSelectChange("category", value)}
+                          >
+                            <SelectTrigger className="rounded-lg">
+                              <SelectValue placeholder="Select a category" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="general">General Inquiry</SelectItem>
+                              <SelectItem value="support">Support</SelectItem>
+                              <SelectItem value="complaint">Complaint</SelectItem>
+                              <SelectItem value="suggestion">Suggestion</SelectItem>
+                              <SelectItem value="partnership">Partnership</SelectItem>
+                              <SelectItem value="other">Other</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      </div>
+
                       <div className="space-y-2">
-                        <Label htmlFor="name">Name</Label>
+                        <Label htmlFor="subject">Subject *</Label>
                         <Input
-                          id="name"
-                          name="name"
-                          placeholder="Your full name"
-                          value={formData.name}
+                          id="subject"
+                          name="subject"
+                          placeholder="Brief description of your inquiry"
+                          value={formData.subject}
                           onChange={handleChange}
                           required
                           className="rounded-lg"
@@ -89,21 +196,7 @@ export default function ContactPage() {
                       </div>
 
                       <div className="space-y-2">
-                        <Label htmlFor="email">Email</Label>
-                        <Input
-                          id="email"
-                          name="email"
-                          type="email"
-                          placeholder="your.email@example.com"
-                          value={formData.email}
-                          onChange={handleChange}
-                          required
-                          className="rounded-lg"
-                        />
-                      </div>
-
-                      <div className="space-y-2">
-                        <Label htmlFor="message">Message</Label>
+                        <Label htmlFor="message">Message *</Label>
                         <Textarea
                           id="message"
                           name="message"
@@ -120,9 +213,19 @@ export default function ContactPage() {
                         type="submit"
                         className="w-full bg-accent hover:bg-accent/90 text-accent-foreground rounded-lg"
                         size="lg"
+                        disabled={isSubmitting}
                       >
-                        <Send className="mr-2 h-5 w-5" />
-                        Send Message
+                        {isSubmitting ? (
+                          <>
+                            <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                            Sending...
+                          </>
+                        ) : (
+                          <>
+                            <Send className="mr-2 h-5 w-5" />
+                            Send Message
+                          </>
+                        )}
                       </Button>
                     </form>
                   </CardContent>

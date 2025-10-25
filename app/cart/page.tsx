@@ -13,7 +13,7 @@ import { Plus, Minus, Trash2, ShoppingBag, ArrowRight } from "lucide-react"
 import { useCart } from "@/lib/cart-context"
 
 export default function CartPage() {
-  const { items, updateQuantity, removeItem, totalItems, totalPrice } = useCart()
+  const { items, updateQuantity, removeItem, totalItems, totalPrice, showClearModal } = useCart()
   const router = useRouter()
 
   const handleCheckout = () => {
@@ -55,7 +55,19 @@ export default function CartPage() {
       <main className="flex-1 py-12">
         <div className="container mx-auto px-4">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
-            <h1 className="text-4xl font-bold mb-8">Shopping Cart</h1>
+            <div className="flex items-center justify-between mb-8">
+              <h1 className="text-4xl font-bold">Shopping Cart</h1>
+              {items.length > 0 && (
+                <Button
+                  variant="outline"
+                  onClick={showClearModal}
+                  className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                >
+                  <Trash2 className="h-4 w-4 mr-2" />
+                  Clear Cart
+                </Button>
+              )}
+            </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
               {/* Cart Items */}
