@@ -10,21 +10,21 @@ export default function HowItWorksPage() {
       title: "Choose Your Meal",
       description:
         "Browse through our extensive menu of delicious meals. From traditional favorites to modern fusion dishes, we have something for everyone. Select your preferred meal and customize it to your taste.",
-      icon: "/how-it-works-choose-meal.jpg",
+      icon: "/work1.png",
     },
     {
       number: 2,
       title: "Wait for 30 Minutes",
       description:
         "Once you place your order, our expert chefs get to work immediately. Your meal is prepared fresh with the finest ingredients. We ensure quality and taste in every dish we serve.",
-      icon: "/how-it-works-wait-30-min.jpg",
+      icon: "/work2.png",
     },
     {
       number: 3,
       title: "Enjoy & Share",
       description:
         "Your hot, fresh meal arrives at your doorstep ready to enjoy. Share the experience with family and friends. Every bite is crafted to bring satisfaction and joy to your dining experience.",
-      icon: "/how-it-works-enjoy-share.jpg",
+      icon: "/work3.png",
     },
   ]
 

@@ -13,6 +13,9 @@ import { MenuItem } from "@/lib/types/menu"
 import { useCart } from "@/lib/cart-context"
 import { useToast } from "@/hooks/use-toast"
 import { NewsletterSubscription } from "@/components/newsletter-subscription"
+import how1 from "../public/how1.png";
+import how2 from "../public/how2.png"
+import how3 from "../public/how3.png"
 
 export default function HomePage() {
   const [featuredItems, setFeaturedItems] = useState<MenuItem[]>([])
@@ -59,40 +62,40 @@ export default function HomePage() {
       number: 1,
       title: "Choose Your Meal",
       description: "Browse our menu and select from a wide variety of delicious meals prepared with fresh ingredients.",
-      icon: "/choose-meal-icon.jpg",
+      icon: how1,
     },
     {
       number: 2,
       title: "Place Your Order",
       description: "Add your favorite meals to cart and complete your order with our secure checkout process.",
-      icon: "/place-order-icon.jpg",
+      icon: how2,
     },
     {
       number: 3,
       title: "Fast Delivery",
       description: "Sit back and relax while we deliver your hot, fresh meal right to your doorstep.",
-      icon: "/fast-delivery-icon.jpg",
+      icon: how3,
     },
   ]
 
   const whyChooseFeatures = [
     {
-      icon: "/fresh-ingredients-icon.jpg",
+      icon: "/dish-gallery-1.jpg",
       title: "Fresh Ingredients",
       description: "We use only the freshest, locally-sourced ingredients",
     },
     {
-      icon: "/expert-chefs-icon.jpg",
+      icon: "/dish-gallery-2.jpg",
       title: "Expert Chefs",
       description: "Our experienced chefs prepare every meal with passion",
     },
     {
-      icon: "/fast-delivery-badge.jpg",
+      icon: "/dish-gallery-3.jpg",
       title: "Fast Delivery",
       description: "Get your meals delivered hot and fresh within 30 minutes",
     },
     {
-      icon: "/affordable-prices-icon.jpg",
+      icon: "/dish-gallery-4.jpg",
       title: "Affordable Prices",
       description: "Premium quality at prices that won't break the bank",
     },
@@ -102,7 +105,7 @@ export default function HomePage() {
     {
       id: 1,
       name: "Sarah Johnson",
-      image: "/customer-sarah.jpg",
+      image: "/Ellipse 19.jpg",
       rating: 5,
       comment:
         "The food quality is exceptional! I've been ordering from Masix Foods for months now and they never disappoint. The jollof rice is absolutely delicious!",
@@ -110,7 +113,7 @@ export default function HomePage() {
     {
       id: 2,
       name: "Michael Obi",
-      image: "/customer-michael.jpg",
+      image: "/Ellipse 20.jpg",
       rating: 5,
       comment:
         "Fast delivery and amazing taste. The packaging is also very professional. Highly recommend their egusi soup - it tastes just like homemade!",
@@ -160,7 +163,7 @@ export default function HomePage() {
 
             <div className="relative">
               <div className="relative w-full h-[400px] rounded-2xl overflow-hidden">
-                <Image src="/delicious-african-food-platter.jpg" alt="Delicious food" fill className="object-cover" />
+                <Image src="/hero.png" alt="Delicious food" fill className="object-cover w-fit" />
               </div>
             </div>
           </div>
@@ -278,7 +281,7 @@ export default function HomePage() {
                 <div className="relative w-32 h-32 mx-auto mb-6 rounded-full bg-white/10 backdrop-blur-sm flex items-center justify-center">
                   <div className="w-24 h-24 rounded-full bg-secondary overflow-hidden">
                     <Image
-                      src={step.icon || "/placeholder.svg"}
+                      src={step.icon || "/how.png"}
                       alt={step.title}
                       width={96}
                       height={96}
@@ -313,7 +316,7 @@ export default function HomePage() {
             <div className="relative">
               <div className="relative w-full h-[400px] rounded-full overflow-hidden">
                 <Image
-                  src="/delicious-food-plate-circular.jpg"
+                  src="/center food.jpg"
                   alt="Delicious food plate"
                   fill
                   className="object-cover"
@@ -441,9 +444,9 @@ export default function HomePage() {
             </div>
 
             <div className="relative">
-              <div className="relative w-full h-[400px] rounded-2xl overflow-hidden">
+              <div className="relative w-full h-[400px] rounded-l-full overflow-hidden">
                 <Image
-                  src="/premium-food-presentation.jpg"
+                  src="/healthy-almond-vegetables-stew-1024x576 1.jpg"
                   alt="Premium food presentation"
                   fill
                   className="object-cover"

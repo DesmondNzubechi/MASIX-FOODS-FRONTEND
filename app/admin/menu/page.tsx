@@ -460,7 +460,7 @@ export default function MenuManagement() {
           <span className="ml-2">Loading menu items...</span>
         </div>
       ) : (
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-6 self-center md:grid-cols-2  lg:grid-cols-3">
           {filteredItems.map((item, index) => (
             <motion.div
               key={item._id}
@@ -470,7 +470,7 @@ export default function MenuManagement() {
             >
               <Card className="overflow-hidden hover:shadow-lg transition-shadow">
                 <div className="relative h-48 bg-secondary">
-                  <Image src={item.images[0] || "/placeholder.svg"} alt={item.name} fill className="object-cover" />
+                  <Image src={item.images[0]} alt={item.name} fill className="object-cover w-cover " />
                   <div className="absolute top-2 left-2 flex gap-1">
                     <Badge
                       className={`${
