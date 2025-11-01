@@ -11,8 +11,9 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
-import { Star, ArrowLeft, Plus, Minus } from "lucide-react"
+import { Star, ArrowLeft, Plus, Minus, Heart } from "lucide-react"
 import { useCart } from "@/lib/cart-context"
+import { useFavorites } from "@/lib/favorites-context"
 import { useToast } from "@/hooks/use-toast"
 import { ReviewSection } from "@/components/review-section"
 import type { MenuItem } from "@/lib/types/menu"
@@ -23,6 +24,7 @@ export default function MenuDetailClient({ item }: { item: MenuItem }) {
   const [portionSize, setPortionSize] = useState<string>("")
   const [specialNote, setSpecialNote] = useState("")
   const { addItem } = useCart()
+  const { toggleFavorite, isFavorite } = useFavorites()
   const { toast } = useToast()
 
   const handleAddToCart = () => {
@@ -68,8 +70,33 @@ export default function MenuDetailClient({ item }: { item: MenuItem }) {
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.6 }}
               >
-                <div className="relative h-96 lg:h-[500px] w-full rounded-xl overflow-hidden">
+                <div className="relative h-96 lg:h-[500px] w-full rounded-xl overflow-hidden group">
                   <Image src={item.images[0] || "/placeholder.svg"} alt={item.name} fill className="object-cover" />
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    className="absolute top-4 right-4 h-12 w-12 rounded-full bg-white/90 hover:bg-white transition-all"
+                    onClick={(e) => {
+                      e.preventDefault()
+                      const wasFavorite = isFavorite(item._id)
+                      toggleFavorite({
+                        _id: item._id,
+                        name: item.name,
+                        price: item.price,
+                        images: item.images,
+                        description: item.description,
+                        category: item.category,
+                        ratings: item.ratings,
+                        numReviews: item.numReviews,
+                      })
+                      toast({
+                        title: wasFavorite ? "Removed from favorites" : "Added to favorites",
+                        description: `${item.name} has been ${wasFavorite ? "removed from" : "added to"} your favorites.`,
+                      })
+                    }}
+                  >
+                    <Heart className={`h-6 w-6 ${isFavorite(item._id) ? 'fill-red-500 text-red-500' : ''}`} />
+                  </Button>
                 </div>
               </motion.div>
 

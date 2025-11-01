@@ -1,6 +1,5 @@
 "use client"
 
-import { useState } from "react"
 import { motion } from "framer-motion"
 import { Heart, Star, ShoppingCart, X } from "lucide-react"
 import Image from "next/image"
@@ -8,79 +7,33 @@ import Link from "next/link"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { useCart } from "@/lib/cart-context"
-
-const initialFavorites = [
-  {
-    id: 1,
-    name: "Jollof Rice",
-    price: 1500,
-    image: "/jollof-rice-in-package.jpg",
-    rating: 4.8,
-    reviews: 124,
-    category: "Rice",
-  },
-  {
-    id: 2,
-    name: "Chicken Soup",
-    price: 1500,
-    image: "/chicken-soup-in-package.jpg",
-    rating: 4.9,
-    reviews: 98,
-    category: "Soup",
-  },
-  {
-    id: 3,
-    name: "Fried Rice",
-    price: 1800,
-    image: "/fried-rice-in-package.jpg",
-    rating: 4.7,
-    reviews: 156,
-    category: "Rice",
-  },
-  {
-    id: 4,
-    name: "Vegetable Soup",
-    price: 2000,
-    image: "/vegetable-soup-in-package.jpg",
-    rating: 4.6,
-    reviews: 87,
-    category: "Soup",
-  },
-  {
-    id: 5,
-    name: "Egusi Soup",
-    price: 2200,
-    image: "/egusi-soup-in-package.jpg",
-    rating: 4.9,
-    reviews: 203,
-    category: "Soup",
-  },
-  {
-    id: 6,
-    name: "Ofada Rice",
-    price: 1600,
-    image: "/ofada-rice-in-package.jpg",
-    rating: 4.5,
-    reviews: 76,
-    category: "Rice",
-  },
-]
+import { useFavorites } from "@/lib/favorites-context"
+import { useToast } from "@/hooks/use-toast"
 
 export default function FavoritesPage() {
-  const [favorites, setFavorites] = useState(initialFavorites)
-  const { addToCart } = useCart()
+  const { items: favorites, removeFavorite } = useFavorites()
+  const { addItem } = useCart()
+  const { toast } = useToast()
 
-  const handleRemoveFavorite = (id: number) => {
-    setFavorites(favorites.filter((item) => item.id !== id))
+  const handleRemoveFavorite = (id: string) => {
+    removeFavorite(id)
+    toast({
+      title: "Removed from favorites",
+      description: "Item has been removed from your favorites.",
+    })
   }
 
   const handleAddToCart = (meal: any) => {
-    addToCart({
-      id: meal.id,
+    addItem({
+      id: meal._id,
       name: meal.name,
       price: meal.price,
-      image: meal.image,
+      image: meal.images?.[0] || "/placeholder.svg",
       quantity: 1,
+    })
+    toast({
+      title: "Added to cart",
+      description: `${meal.name} has been added to your cart.`,
     })
   }
 
@@ -102,39 +55,50 @@ export default function FavoritesPage() {
         >
           {favorites.map((meal, index) => (
             <motion.div
-              key={meal.id}
+              key={meal._id}
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.1 + index * 0.05 }}
             >
               <Card className="overflow-hidden hover:shadow-lg transition-shadow group">
                 <div className="relative aspect-square">
-                  <Image src={meal.image || "/placeholder.svg"} alt={meal.name} fill className="object-cover" />
+                  <Image 
+                    src={meal.images?.[0] || "/placeholder.svg"} 
+                    alt={meal.name} 
+                    fill 
+                    className="object-cover" 
+                  />
                   <Button
                     variant="destructive"
                     size="icon"
                     className="absolute top-2 right-2 h-8 w-8 rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
-                    onClick={() => handleRemoveFavorite(meal.id)}
+                    onClick={() => handleRemoveFavorite(meal._id)}
                   >
                     <X className="h-4 w-4" />
                   </Button>
-                  <div className="absolute top-2 left-2 bg-accent text-accent-foreground px-2 py-1 rounded-full text-xs font-medium">
-                    {meal.category}
-                  </div>
+                  {meal.category && (
+                    <div className="absolute top-2 left-2 bg-accent text-accent-foreground px-2 py-1 rounded-full text-xs font-medium">
+                      {meal.category}
+                    </div>
+                  )}
                 </div>
                 <CardContent className="p-4">
-                  <Link href={`/menu/${meal.id}`}>
+                  <Link href={`/menu/${meal._id}`}>
                     <h3 className="font-semibold text-foreground mb-2 hover:text-primary transition-colors">
                       {meal.name}
                     </h3>
                   </Link>
-                  <div className="flex items-center gap-2 mb-3">
-                    <div className="flex items-center gap-1">
-                      <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
-                      <span className="text-sm font-medium text-foreground">{meal.rating}</span>
+                  {meal.ratings && (
+                    <div className="flex items-center gap-2 mb-3">
+                      <div className="flex items-center gap-1">
+                        <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
+                        <span className="text-sm font-medium text-foreground">{meal.ratings.toFixed(1)}</span>
+                      </div>
+                      {meal.numReviews && (
+                        <span className="text-sm text-muted-foreground">({meal.numReviews} reviews)</span>
+                      )}
                     </div>
-                    <span className="text-sm text-muted-foreground">({meal.reviews} reviews)</span>
-                  </div>
+                  )}
                   <div className="flex items-center justify-between">
                     <p className="text-xl font-bold text-foreground">₦{meal.price.toLocaleString()}</p>
                     <Button size="sm" onClick={() => handleAddToCart(meal)} className="bg-primary hover:bg-primary/90">

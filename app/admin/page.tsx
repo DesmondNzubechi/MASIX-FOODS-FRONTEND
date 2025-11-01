@@ -139,7 +139,7 @@ export default function AdminOverview() {
           return (
             <motion.div key={index} variants={itemVariants}>
               <Card>
-                <CardHeader className="flex flex-row items-center justify-between pb-2">
+                <CardHeader className="flex  flex-row items-center justify-between pb-2">
                   <CardTitle className="text-sm font-medium text-muted-foreground">{stat.title}</CardTitle>
                   <Icon className={`h-5 w-5 ${stat.color}`} />
                 </CardHeader>

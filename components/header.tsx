@@ -283,11 +283,11 @@ export function Header() {
                   <div className="space-y-3">
                     <div className="flex items-center gap-3 text-sm text-muted-foreground">
                       <Phone className="h-4 w-4" />
-                      <span>+234 (0) 123 456 7890</span>
+                      <span>+2348037957103</span>
                     </div>
                     <div className="flex items-center gap-3 text-sm text-muted-foreground">
                       <Mail className="h-4 w-4" />
-                      <span>info@masixfoods.com</span>
+                      <span>hello@masixfoods.com</span>
                     </div>
                     <div className="flex items-center gap-3 text-sm text-muted-foreground">
                       <MapPin className="h-4 w-4" />

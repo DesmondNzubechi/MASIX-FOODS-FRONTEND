@@ -5,12 +5,13 @@ import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
-import { Star, ShoppingCart, Plus, Loader2 } from "lucide-react"
+import { Star, ShoppingCart, Plus, Loader2, Heart } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
 import { menuApi } from "@/lib/api/menu"
 import { MenuItem } from "@/lib/types/menu"
 import { useCart } from "@/lib/cart-context"
+import { useFavorites } from "@/lib/favorites-context"
 import { useToast } from "@/hooks/use-toast"
 import { NewsletterSubscription } from "@/components/newsletter-subscription"
 import how1 from "../public/how1.png";
@@ -21,6 +22,7 @@ export default function HomePage() {
   const [featuredItems, setFeaturedItems] = useState<MenuItem[]>([])
   const [loading, setLoading] = useState(true)
   const { addItem } = useCart()
+  const { toggleFavorite, isFavorite } = useFavorites()
   const { toast } = useToast()
 
   useEffect(() => {
@@ -197,13 +199,38 @@ export default function HomePage() {
               {featuredItems.map((meal) => (
                 <Card key={meal._id} className="overflow-hidden hover:shadow-lg transition-shadow">
                   <Link href={`/menu/${meal._id}`}>
-                    <div className="relative h-48 bg-secondary">
+                    <div className="relative h-48 bg-secondary group">
                       <Image src={meal.images[0] || "/placeholder.svg"} alt={meal.name} fill className="object-cover" />
                       {meal.discount && meal.discount > 0 && (
                         <div className="absolute top-2 right-2 bg-red-500 text-white px-2 py-1 rounded-full text-sm font-semibold">
                           -{meal.discount}%
                         </div>
                       )}
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        className="absolute top-2 left-2 h-8 w-8 rounded-full bg-white/90 hover:bg-white transition-all opacity-0 group-hover:opacity-100"
+                        onClick={(e) => {
+                          e.preventDefault()
+                          const wasFavorite = isFavorite(meal._id)
+                          toggleFavorite({
+                            _id: meal._id,
+                            name: meal.name,
+                            price: meal.price,
+                            images: meal.images,
+                            description: meal.description,
+                            category: meal.category,
+                            ratings: meal.ratings,
+                            numReviews: meal.numReviews,
+                          })
+                          toast({
+                            title: wasFavorite ? "Removed from favorites" : "Added to favorites",
+                            description: `${meal.name} has been ${wasFavorite ? "removed from" : "added to"} your favorites.`,
+                          })
+                        }}
+                      >
+                        <Heart className={`h-4 w-4 ${isFavorite(meal._id) ? 'fill-red-500 text-red-500' : ''}`} />
+                      </Button>
                     </div>
                   </Link>
                   <CardContent className="p-4">

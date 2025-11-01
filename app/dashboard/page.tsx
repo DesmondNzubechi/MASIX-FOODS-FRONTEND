@@ -1,38 +1,16 @@
 "use client"
 
 import { motion } from "framer-motion"
-import { Package, Heart, MapPin, User, ArrowRight, Clock, CheckCircle } from "lucide-react"
+import { Package, Heart, MapPin, User, ArrowRight, Clock, CheckCircle, Loader2 } from "lucide-react"
 import Link from "next/link"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { useAuth } from "@/lib/auth-context"
-import { useEffect } from "react"
+import { useFavorites } from "@/lib/favorites-context"
+import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
-
-// Dynamic stats based on user data
-const getStats = (user: any) => [
-  {
-    title: "Total Orders",
-    value: "24", // This would come from API in real implementation
-    icon: Package,
-    color: "text-primary",
-    bgColor: "bg-primary/10",
-  },
-  {
-    title: "Favorite Meals",
-    value: "12", // This would come from API in real implementation
-    icon: Heart,
-    color: "text-accent",
-    bgColor: "bg-accent/10",
-  },
-  {
-    title: "Account Status",
-    value: user?.isEmailVerified ? "Verified" : "Pending",
-    icon: user?.isEmailVerified ? CheckCircle : Clock,
-    color: user?.isEmailVerified ? "text-green-600" : "text-yellow-600",
-    bgColor: user?.isEmailVerified ? "bg-green-100" : "bg-yellow-100",
-  },
-]
+import { orderApi } from "@/lib/api/order"
+import { Order } from "@/lib/types/order"
 
 const shortcuts = [
   {
@@ -65,26 +43,12 @@ const shortcuts = [
   },
 ]
 
-const recentOrders = [
-  {
-    id: "ORD-2024-001",
-    items: "Jollof Rice, Chicken Soup",
-    total: 4500,
-    date: "2024-01-15",
-    status: "delivered",
-  },
-  {
-    id: "ORD-2024-002",
-    items: "Fried Rice, Vegetable Soup",
-    total: 3800,
-    date: "2024-01-18",
-    status: "in-progress",
-  },
-]
-
 export default function DashboardPage() {
   const { user, isAuthenticated, isLoading } = useAuth()
+  const { totalFavorites } = useFavorites()
   const router = useRouter()
+  const [orders, setOrders] = useState<Order[]>([])
+  const [ordersLoading, setOrdersLoading] = useState(true)
 
   // Redirect to login if not authenticated
   useEffect(() => {
@@ -92,6 +56,56 @@ export default function DashboardPage() {
       router.push('/auth/login')
     }
   }, [isAuthenticated, isLoading, router])
+
+  // Fetch orders when authenticated
+  useEffect(() => {
+    const fetchOrders = async () => {
+      if (isAuthenticated) {
+        try {
+          setOrdersLoading(true)
+          const response = await orderApi.getMyOrders()
+          if (response.data?.orders) {
+            setOrders(response.data.orders)
+          }
+        } catch (error) {
+          console.error('Error fetching orders:', error)
+        } finally {
+          setOrdersLoading(false)
+        }
+      }
+    }
+
+    fetchOrders()
+  }, [isAuthenticated])
+
+  // Get recent orders (last 2)
+  const recentOrders = orders.slice(0, 2)
+  const totalOrders = orders.length
+
+  // Dynamic stats based on user data
+  const getStats = (user: any) => [
+    {
+      title: "Total Orders",
+      value: ordersLoading ? "..." : totalOrders.toString(),
+      icon: Package,
+      color: "text-primary",
+      bgColor: "bg-primary/10",
+    },
+    {
+      title: "Favorite Meals",
+      value: totalFavorites.toString(),
+      icon: Heart,
+      color: "text-accent",
+      bgColor: "bg-accent/10",
+    },
+    {
+      title: "Account Status",
+      value: user?.isEmailVerified ? "Verified" : "Pending",
+      icon: user?.isEmailVerified ? CheckCircle : Clock,
+      color: user?.isEmailVerified ? "text-green-600" : "text-yellow-600",
+      bgColor: user?.isEmailVerified ? "bg-green-100" : "bg-yellow-100",
+    },
+  ]
 
   // Show loading state
   if (isLoading) {
@@ -273,40 +287,109 @@ export default function DashboardPage() {
             </Button>
           </Link>
         </div>
-        <div className="space-y-4">
-          {recentOrders.map((order) => (
-            <Card key={order.id}>
-              <CardContent className="p-6">
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2 mb-2">
-                      <h3 className="font-semibold text-foreground">{order.id}</h3>
-                      {order.status === "delivered" ? (
-                        <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-700">
-                          <CheckCircle className="h-3 w-3" />
-                          Delivered
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-700">
-                          <Clock className="h-3 w-3" />
-                          In Progress
-                        </span>
-                      )}
+        {ordersLoading ? (
+          <Card>
+            <CardContent className="p-12">
+              <div className="flex items-center justify-center gap-2">
+                <Loader2 className="h-5 w-5 animate-spin" />
+                <span>Loading recent orders...</span>
+              </div>
+            </CardContent>
+          </Card>
+        ) : recentOrders.length > 0 ? (
+          <div className="space-y-4">
+            {recentOrders.map((order) => {
+              const formatDate = (dateString: string) => {
+                return new Date(dateString).toLocaleDateString('en-US', {
+                  year: 'numeric',
+                  month: 'short',
+                  day: 'numeric'
+                })
+              }
+
+              const getStatusConfig = (status: string) => {
+                switch (status) {
+                  case 'delivered':
+                  case 'picked_up':
+                    return { 
+                      color: "bg-green-100 text-green-700", 
+                      icon: CheckCircle, 
+                      text: status === 'delivered' ? 'Delivered' : 'Picked Up' 
+                    }
+                  case 'pending':
+                    return { 
+                      color: "bg-yellow-100 text-yellow-700", 
+                      icon: Clock, 
+                      text: 'Pending' 
+                    }
+                  case 'confirmed':
+                  case 'preparing':
+                  case 'ready':
+                    return { 
+                      color: "bg-blue-100 text-blue-700", 
+                      icon: Clock, 
+                      text: status.charAt(0).toUpperCase() + status.slice(1) 
+                    }
+                  case 'cancelled':
+                    return { 
+                      color: "bg-red-100 text-red-700", 
+                      icon: Clock, 
+                      text: 'Cancelled' 
+                    }
+                  default:
+                    return { 
+                      color: "bg-gray-100 text-gray-700", 
+                      icon: Clock, 
+                      text: status 
+                    }
+                }
+              }
+
+              const statusConfig = getStatusConfig(order.status)
+              const StatusIcon = statusConfig.icon
+              const orderItems = order.items.map(item => item.name).join(', ')
+
+              return (
+                <Card key={order._id}>
+                  <CardContent className="p-6">
+                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2 mb-2">
+                          <h3 className="font-semibold text-foreground">#{order._id.slice(-8)}</h3>
+                          <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${statusConfig.color}`}>
+                            <StatusIcon className="h-3 w-3" />
+                            {statusConfig.text}
+                          </span>
+                        </div>
+                        <p className="text-sm text-muted-foreground mb-1">{orderItems}</p>
+                        <p className="text-xs text-muted-foreground">{formatDate(order.createdAt)}</p>
+                      </div>
+                      <div className="flex items-center gap-4">
+                        <p className="text-lg font-bold text-foreground">₦{order.totalAmount.toLocaleString()}</p>
+                        <Link href="/dashboard/orders">
+                          <Button variant="outline" size="sm">
+                            View Details
+                          </Button>
+                        </Link>
+                      </div>
                     </div>
-                    <p className="text-sm text-muted-foreground mb-1">{order.items}</p>
-                    <p className="text-xs text-muted-foreground">{order.date}</p>
-                  </div>
-                  <div className="flex items-center gap-4">
-                    <p className="text-lg font-bold text-foreground">₦{order.total.toLocaleString()}</p>
-                    <Button variant="outline" size="sm">
-                      View Details
-                    </Button>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
+                  </CardContent>
+                </Card>
+              )
+            })}
+          </div>
+        ) : (
+          <Card>
+            <CardContent className="p-12 text-center">
+              <Package className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+              <h3 className="text-lg font-semibold text-foreground mb-2">No orders yet</h3>
+              <p className="text-muted-foreground mb-4">Your recent orders will appear here.</p>
+              <Link href="/menu">
+                <Button className="bg-primary hover:bg-primary/90">Start Ordering</Button>
+              </Link>
+            </CardContent>
+          </Card>
+        )}
       </motion.div>
     </div>
   )

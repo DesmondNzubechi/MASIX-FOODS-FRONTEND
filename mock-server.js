@@ -17,9 +17,10 @@ const mockUsers = [
     _id: 'user1',
     fullName: 'John Doe',
     email: 'john@example.com',
-    phone: '+234 123 456 7890',
+    phoneNumber: '+234 123 456 7890',
     isVerified: true,
-    role: 'user'
+    role: 'user',
+    deliveryAddresses: []
   }
 ];
 
@@ -326,6 +327,125 @@ app.post('/api/v1/newsletter/subscribe', (req, res) => {
   });
 });
 
+// User delivery addresses endpoints
+app.get('/api/v1/user/delivery-addresses', (req, res) => {
+  const addresses = mockUsers[0].deliveryAddresses || [];
+  res.json({
+    status: 'success',
+    message: 'Delivery addresses fetched successfully',
+    data: { addresses, count: addresses.length }
+  });
+});
+
+app.post('/api/v1/user/delivery-addresses', (req, res) => {
+  const { street, city, state, country, zipCode, phoneNumber, deliveryInstructions, isDefault } = req.body;
+  
+  const newAddress = {
+    _id: 'addr_' + Date.now(),
+    street,
+    city,
+    state,
+    country,
+    zipCode,
+    phoneNumber,
+    deliveryInstructions: deliveryInstructions || '',
+    isDefault: isDefault || false,
+  };
+  
+  // If this is set as default, unset all other defaults
+  if (isDefault) {
+    mockUsers[0].deliveryAddresses.forEach(addr => {
+      addr.isDefault = false;
+    });
+  } else {
+    // If no address exists, make this default
+    if (mockUsers[0].deliveryAddresses.length === 0) {
+      newAddress.isDefault = true;
+    }
+  }
+  
+  mockUsers[0].deliveryAddresses.push(newAddress);
+  
+  res.json({
+    status: 'success',
+    message: 'Delivery address added successfully',
+    data: { address: newAddress }
+  });
+});
+
+app.patch('/api/v1/user/delivery-addresses/:addressId', (req, res) => {
+  const { addressId } = req.params;
+  const { street, city, state, country, zipCode, phoneNumber, deliveryInstructions, isDefault } = req.body;
+  
+  const addressIndex = mockUsers[0].deliveryAddresses.findIndex(
+    addr => addr._id === addressId
+  );
+  
+  if (addressIndex === -1) {
+    return res.status(404).json({
+      status: 'error',
+      message: 'Delivery address not found'
+    });
+  }
+  
+  const address = mockUsers[0].deliveryAddresses[addressIndex];
+  
+  if (street !== undefined) address.street = street;
+  if (city !== undefined) address.city = city;
+  if (state !== undefined) address.state = state;
+  if (country !== undefined) address.country = country;
+  if (zipCode !== undefined) address.zipCode = zipCode;
+  if (phoneNumber !== undefined) address.phoneNumber = phoneNumber;
+  if (deliveryInstructions !== undefined) address.deliveryInstructions = deliveryInstructions;
+  
+  // Handle default address logic
+  if (isDefault !== undefined && isDefault === true) {
+    mockUsers[0].deliveryAddresses.forEach((addr, index) => {
+      if (index !== addressIndex) {
+        addr.isDefault = false;
+      }
+    });
+    address.isDefault = true;
+  } else if (isDefault !== undefined && isDefault === false) {
+    address.isDefault = false;
+  }
+  
+  res.json({
+    status: 'success',
+    message: 'Delivery address updated successfully',
+    data: { address }
+  });
+});
+
+app.delete('/api/v1/user/delivery-addresses/:addressId', (req, res) => {
+  const { addressId } = req.params;
+  
+  const addressIndex = mockUsers[0].deliveryAddresses.findIndex(
+    addr => addr._id === addressId
+  );
+  
+  if (addressIndex === -1) {
+    return res.status(404).json({
+      status: 'error',
+      message: 'Delivery address not found'
+    });
+  }
+  
+  const isDefault = mockUsers[0].deliveryAddresses[addressIndex].isDefault;
+  
+  mockUsers[0].deliveryAddresses.splice(addressIndex, 1);
+  
+  // If deleted address was default and there are other addresses, set the first one as default
+  if (isDefault && mockUsers[0].deliveryAddresses.length > 0) {
+    mockUsers[0].deliveryAddresses[0].isDefault = true;
+  }
+  
+  res.json({
+    status: 'success',
+    message: 'Delivery address deleted successfully'
+  });
+});
+
 // Admin endpoints
 app.get('/api/v1/admin/stats', (req, res) => {
   res.json({
@@ -351,5 +471,9 @@ app.listen(PORT, () => {
   console.log(`   - POST /api/v1/orders`);
   console.log(`   - POST /api/v1/contact`);
   console.log(`   - POST /api/v1/reviews`);
+  console.log(`   - GET    /api/v1/user/delivery-addresses`);
+  console.log(`   - POST   /api/v1/user/delivery-addresses`);
+  console.log(`   - PATCH  /api/v1/user/delivery-addresses/:addressId`);
+  console.log(`   - DELETE /api/v1/user/delivery-addresses/:addressId`);
   console.log(`   - And many more...`);
 });

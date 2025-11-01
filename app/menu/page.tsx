@@ -10,10 +10,11 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Card, CardContent, CardFooter } from "@/components/ui/card"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Search, Star, Plus, Loader2 } from "lucide-react"
+import { Search, Star, Plus, Loader2, Heart } from "lucide-react"
 import { menuApi } from "@/lib/api/menu"
 import { MenuItem, MenuFilters } from "@/lib/types/menu"
 import { useCart } from "@/lib/cart-context"
+import { useFavorites } from "@/lib/favorites-context"
 import { useToast } from "@/hooks/use-toast"
 
 export default function MenuPage() {
@@ -24,6 +25,7 @@ export default function MenuPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const { addItem } = useCart()
+  const { toggleFavorite, isFavorite } = useFavorites()
   const { toast } = useToast()
 
   // Fetch menu items on component mount
@@ -276,7 +278,7 @@ export default function MenuPage() {
                       viewport={{ once: true }}
                       transition={{ duration: 0.6, delay: index * 0.05 }}
                     >
-                      <Card className="overflow-hidden hover:shadow-lg transition-shadow h-full flex flex-col">
+                      <Card className="overflow-hidden hover:shadow-lg transition-shadow h-full flex flex-col group">
                         <Link href={`/menu/${item._id}`}>
                           <div className="relative h-48 w-full">
                             <Image
@@ -290,6 +292,31 @@ export default function MenuPage() {
                                 -{item.discount}%
                               </div>
                             )}
+                            <Button
+                              size="icon"
+                              variant="ghost"
+                              className="absolute top-2 left-2 h-8 w-8 rounded-full bg-white/90 hover:bg-white transition-all opacity-0 group-hover:opacity-100"
+                              onClick={(e) => {
+                                e.preventDefault()
+                                const wasFavorite = isFavorite(item._id)
+                                toggleFavorite({
+                                  _id: item._id,
+                                  name: item.name,
+                                  price: item.price,
+                                  images: item.images,
+                                  description: item.description,
+                                  category: item.category,
+                                  ratings: item.ratings,
+                                  numReviews: item.numReviews,
+                                })
+                                toast({
+                                  title: wasFavorite ? "Removed from favorites" : "Added to favorites",
+                                  description: `${item.name} has been ${wasFavorite ? "removed from" : "added to"} your favorites.`,
+                                })
+                              }}
+                            >
+                              <Heart className={`h-4 w-4 ${isFavorite(item._id) ? 'fill-red-500 text-red-500' : ''}`} />
+                            </Button>
                           </div>
                         </Link>
                         <CardContent className="p-4 flex-1 flex flex-col">

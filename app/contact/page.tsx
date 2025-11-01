@@ -153,7 +153,7 @@ export default function ContactPage() {
                             id="phone"
                             name="phone"
                             type="tel"
-                            placeholder="+234 123 456 7890"
+                            placeholder="+2348037957103"
                             value={formData.phone}
                             onChange={handleChange}
                             required
@@ -267,7 +267,7 @@ export default function ContactPage() {
                       <div>
                         <h3 className="font-semibold text-lg mb-1">Phone</h3>
                         <p className="text-muted-foreground">
-                          +234 (0) 123 456 7890
+                          +2348037957103
                           <br />
                           Mon-Sat: 9:00 AM - 9:00 PM
                         </p>
@@ -281,9 +281,7 @@ export default function ContactPage() {
                       <div>
                         <h3 className="font-semibold text-lg mb-1">Email</h3>
                         <p className="text-muted-foreground">
-                          info@masixfoods.com
-                          <br />
-                          support@masixfoods.com
+                          hello@masixfoods.com
                         </p>
                       </div>
                     </div>

@@ -60,7 +60,7 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/faq" className="text-sm text-gray-400 hover:text-accent transition-colors">
+                <Link href="/faqs" className="text-sm text-gray-400 hover:text-accent transition-colors">
                   FAQs
                 </Link>
               </li>

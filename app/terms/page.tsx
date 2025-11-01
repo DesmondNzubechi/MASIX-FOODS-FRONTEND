@@ -151,8 +151,8 @@ export default function TermsPage() {
                   If you have any questions about these Terms and Conditions, please contact us at:
                 </p>
                 <div className="mt-4 text-muted-foreground">
-                  <p>Email: legal@masixfoods.com</p>
-                  <p>Phone: +234 XXX XXX XXXX</p>
+                  <p>Email: hello@masixfoods.com</p>
+                  <p>Phone: +2348037957103</p>
                   <p>Address: 123 Food Street, Lagos, Nigeria</p>
                 </div>
               </section>

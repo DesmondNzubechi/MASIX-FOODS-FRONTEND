@@ -165,7 +165,7 @@ export default function PrivacyPage() {
                   </li>
                 </ul>
                 <p className="mt-3 text-muted-foreground">
-                  To exercise these rights, please contact us at privacy@masixfoods.com.
+                  To exercise these rights, please contact us at hello@masixfoods.com.
                 </p>
               </section>
 
@@ -215,8 +215,8 @@ export default function PrivacyPage() {
                   please contact us at:
                 </p>
                 <div className="mt-4 text-muted-foreground">
-                  <p>Email: privacy@masixfoods.com</p>
-                  <p>Phone: +234 XXX XXX XXXX</p>
+                  <p>Email: hello@masixfoods.com</p>
+                  <p>Phone: +2348037957103</p>
                   <p>Address: 123 Food Street, Lagos, Nigeria</p>
                 </div>
               </section>

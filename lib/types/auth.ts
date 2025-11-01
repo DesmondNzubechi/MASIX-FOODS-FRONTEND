@@ -1,4 +1,17 @@
+export interface DeliveryAddressForUser {
+  _id?: string
+  street: string
+  city: string
+  state: string
+  country: string
+  zipCode: string
+  phoneNumber: string
+  isDefault?: boolean
+  deliveryInstructions?: string
+}
+
 export interface User {
+  _id?: string
   id: string
   fullName: string
   email: string
@@ -8,6 +21,7 @@ export interface User {
   googleId?: string
   createdAt: string
   updatedAt: string
+  deliveryAddresses?: DeliveryAddressForUser[] // Delivery addresses from the backend
 }
 
 export interface RegisterRequest {
