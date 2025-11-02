@@ -134,7 +134,7 @@ function VerifyEmailForm() {
                   value={verificationCode}
                   onChange={(e) => setVerificationCode(e.target.value)}
                   required
-                  maxLength={6}
+                  maxLength={4}
                   className="text-center text-lg tracking-widest"
                 />
               </div>
@@ -148,7 +148,7 @@ function VerifyEmailForm() {
               <Button 
                 type="submit" 
                 className="w-full bg-primary hover:bg-primary/90"
-                disabled={isLoading || verificationCode.length !== 6}
+                disabled={isLoading || verificationCode.length !== 4}
               >
                 {isLoading ? "Verifying..." : "Verify Email"}
               </Button>

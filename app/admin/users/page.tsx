@@ -26,6 +26,8 @@ import { adminApi } from "@/lib/api/admin"
 import { AdminUser, UsersResponse } from "@/lib/types/admin"
 import { useToast } from "@/hooks/use-toast"
 import { Loader2 } from "lucide-react"
+import { PageHeaderSkeleton, TableRowSkeleton } from "@/components/ui/skeletons"
+import { ConfirmationModal } from "@/components/ui/confirmation-modal"
 
 // Helper function to format date
 const formatDate = (dateString: string) => {
@@ -56,6 +58,8 @@ export default function UserManagement() {
   const [totalPages, setTotalPages] = useState(1)
   const [totalUsers, setTotalUsers] = useState(0)
   const [updatingRole, setUpdatingRole] = useState<string | null>(null)
+  const [showRoleConfirm, setShowRoleConfirm] = useState(false)
+  const [pendingRoleUpdate, setPendingRoleUpdate] = useState<{ userId: string; newRole: 'user' | 'admin'; userName: string } | null>(null)
   const { toast } = useToast()
 
   const usersPerPage = 10
@@ -95,18 +99,27 @@ export default function UserManagement() {
     }
   }
 
-  const handleRoleUpdate = async (userId: string, newRole: 'user' | 'admin') => {
+  const handleRoleUpdateInit = (userId: string, newRole: 'user' | 'admin', userName: string) => {
+    setPendingRoleUpdate({ userId, newRole, userName })
+    setShowRoleConfirm(true)
+  }
+
+  const handleRoleUpdate = async () => {
+    if (!pendingRoleUpdate) return
+
     try {
-      setUpdatingRole(userId)
-      const response = await adminApi.updateUserRole(userId, { role: newRole })
+      setUpdatingRole(pendingRoleUpdate.userId)
+      const response = await adminApi.updateUserRole(pendingRoleUpdate.userId, { role: pendingRoleUpdate.newRole })
       if (response.status === "success") {
         // Update the user in the local state
         setUsers(users.map(user => 
-          user._id === userId ? { ...user, role: newRole } : user
+          user._id === pendingRoleUpdate.userId ? { ...user, role: pendingRoleUpdate.newRole } : user
         ))
+        setShowRoleConfirm(false)
+        setPendingRoleUpdate(null)
         toast({
           title: "Success",
-          description: `User role updated to ${newRole}`,
+          description: `User role updated to ${pendingRoleUpdate.newRole}`,
         })
       }
     } catch (err) {
@@ -148,9 +161,13 @@ export default function UserManagement() {
 
   if (loading) {
     return (
-      <div className="flex justify-center items-center py-12">
-        <Loader2 className="h-8 w-8 animate-spin" />
-        <span className="ml-2">Loading users...</span>
+      <div className="space-y-8">
+        <PageHeaderSkeleton />
+        <div className="space-y-4">
+          {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((i) => (
+            <TableRowSkeleton key={i} />
+          ))}
+        </div>
       </div>
     )
   }
@@ -179,7 +196,7 @@ export default function UserManagement() {
         variants={containerVariants}
         initial="hidden"
         animate="visible"
-        className="grid gap-6 md:grid-cols-2 lg:grid-cols-4"
+        className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4"
       >
         <motion.div variants={itemVariants}>
           <Card>
@@ -243,7 +260,7 @@ export default function UserManagement() {
       {/* Filters */}
       <Card>
         <CardContent className="pt-6">
-          <div className="flex flex-col md:flex-row gap-4">
+          <div className="flex flex-col sm:flex-row gap-4">
             <div className="flex-1">
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -257,7 +274,7 @@ export default function UserManagement() {
             </div>
             <div className="flex gap-2">
               <Select value={roleFilter} onValueChange={setRoleFilter}>
-                <SelectTrigger className="w-40">
+                <SelectTrigger className="w-full sm:w-40">
                   <SelectValue placeholder="Filter by role" />
                 </SelectTrigger>
                 <SelectContent>
@@ -267,7 +284,7 @@ export default function UserManagement() {
                 </SelectContent>
               </Select>
               <Select value={statusFilter} onValueChange={setStatusFilter}>
-                <SelectTrigger className="w-40">
+                <SelectTrigger className="w-full sm:w-40">
                   <SelectValue placeholder="Filter by status" />
                 </SelectTrigger>
                 <SelectContent>
@@ -294,41 +311,41 @@ export default function UserManagement() {
                 key={user._id}
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="flex items-center justify-between p-4 rounded-lg border border-border hover:bg-secondary/50 transition-colors"
+                className="flex flex-col sm:flex-row sm:items-center justify-between p-4 rounded-lg border border-border hover:bg-secondary/50 transition-colors gap-3"
               >
-                <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
+                <div className="flex items-start gap-4 flex-1 min-w-0">
+                  <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
                     <span className="text-primary font-semibold text-lg">
                       {user.fullName.charAt(0).toUpperCase()}
                     </span>
                   </div>
-                  <div>
-                    <div className="flex items-center gap-2 mb-1">
-                      <h3 className="font-medium text-foreground">{user.fullName}</h3>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 mb-1 flex-wrap">
+                      <h3 className="font-medium text-foreground truncate">{user.fullName}</h3>
                       <Badge variant={user.role === 'admin' ? 'default' : 'secondary'}>
                         {user.role}
                       </Badge>
                     </div>
-                    <div className="flex items-center gap-4 text-sm text-muted-foreground">
-                      <div className="flex items-center gap-1">
-                        <Mail className="h-3 w-3" />
-                        <span>{user.email}</span>
+                    <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3 text-sm text-muted-foreground">
+                      <div className="flex items-center gap-1 truncate">
+                        <Mail className="h-3 w-3 flex-shrink-0" />
+                        <span className="truncate">{user.email}</span>
                       </div>
                       {user.phoneNumber && (
-                        <div className="flex items-center gap-1">
-                          <Phone className="h-3 w-3" />
-                          <span>{user.phoneNumber}</span>
+                        <div className="flex items-center gap-1 truncate">
+                          <Phone className="h-3 w-3 flex-shrink-0" />
+                          <span className="truncate">{user.phoneNumber}</span>
                         </div>
                       )}
-                      <div className="flex items-center gap-1">
-                        <Calendar className="h-3 w-3" />
+                      <div className="flex items-center gap-1 whitespace-nowrap">
+                        <Calendar className="h-3 w-3 flex-shrink-0" />
                         <span>Joined {formatDate(user.createdAt)}</span>
                       </div>
                     </div>
                   </div>
                 </div>
                 
-                <div className="flex items-center gap-4">
+                <div className="flex items-center gap-2 sm:gap-4">
                   <div className="flex flex-col items-end gap-1">
                     <div className="flex gap-2">
                       <Badge variant={user.isEmailVerified ? "default" : "secondary"}>
@@ -339,9 +356,10 @@ export default function UserManagement() {
                   
                   <Dialog>
                     <DialogTrigger asChild>
-                      <Button variant="outline" size="sm">
-                        <Shield className="h-4 w-4 mr-2" />
-                        Manage Role
+                      <Button variant="outline" size="sm" className="w-auto sm:w-auto">
+                        <Shield className="h-4 w-4 sm:mr-2" />
+                        <span className="hidden sm:inline">Manage Role</span>
+                        <span className="sm:hidden">Manage Role</span>
                       </Button>
                     </DialogTrigger>
                     <DialogContent>
@@ -361,7 +379,11 @@ export default function UserManagement() {
                           <label className="text-sm font-medium">New Role</label>
                           <Select 
                             value={user.role} 
-                            onValueChange={(value: 'user' | 'admin') => handleRoleUpdate(user._id, value)}
+                            onValueChange={(value: 'user' | 'admin') => {
+                              if (value !== user.role) {
+                                handleRoleUpdateInit(user._id, value, user.fullName)
+                              }
+                            }}
                             disabled={updatingRole === user._id}
                           >
                             <SelectTrigger>
@@ -398,8 +420,8 @@ export default function UserManagement() {
 
       {/* Pagination */}
       {totalPages > 1 && (
-        <div className="flex items-center justify-between">
-          <div className="text-sm text-muted-foreground">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div className="text-sm text-muted-foreground text-center sm:text-left">
             Showing {((currentPage - 1) * usersPerPage) + 1} to {Math.min(currentPage * usersPerPage, totalUsers)} of {totalUsers} users
           </div>
           <div className="flex gap-2">
@@ -409,8 +431,8 @@ export default function UserManagement() {
               onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
               disabled={currentPage === 1}
             >
-              <ChevronLeft className="h-4 w-4 mr-2" />
-              Previous
+              <ChevronLeft className="h-4 w-4 sm:mr-2" />
+              <span className="hidden sm:inline">Previous</span>
             </Button>
             <Button
               variant="outline"
@@ -418,12 +440,32 @@ export default function UserManagement() {
               onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
               disabled={currentPage === totalPages}
             >
-              Next
-              <ChevronRight className="h-4 w-4 ml-2" />
+              <span className="hidden sm:inline">Next</span>
+              <ChevronRight className="h-4 w-4 sm:ml-2" />
             </Button>
           </div>
         </div>
       )}
+
+      {/* Role Update Confirmation Modal */}
+      <ConfirmationModal
+        isOpen={showRoleConfirm}
+        onClose={() => {
+          setShowRoleConfirm(false)
+          setPendingRoleUpdate(null)
+        }}
+        onConfirm={handleRoleUpdate}
+        title="Update User Role"
+        description={
+          pendingRoleUpdate
+            ? `Are you sure you want to change ${pendingRoleUpdate.userName}'s role to ${pendingRoleUpdate.newRole}? This will affect their access permissions.`
+            : "Are you sure you want to change this user's role?"
+        }
+        confirmText="Update Role"
+        cancelText="Cancel"
+        variant="default"
+        isLoading={!!updatingRole && updatingRole === pendingRoleUpdate?.userId}
+      />
     </div>
   )
 }

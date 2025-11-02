@@ -217,7 +217,7 @@ export default function PrivacyPage() {
                 <div className="mt-4 text-muted-foreground">
                   <p>Email: hello@masixfoods.com</p>
                   <p>Phone: +2348037957103</p>
-                  <p>Address: 123 Food Street, Lagos, Nigeria</p>
+                  <p>Address: plot94, Providence Street, Lekki Scheme 1, Lagos, Nigeria</p>
                 </div>
               </section>
             </CardContent>

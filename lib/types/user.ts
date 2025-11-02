@@ -36,8 +36,10 @@ export interface DeliveryAddressesResponse {
   status: 'success' | 'error' | 'fail'
   message: string
   data?: {
-    addresses: DeliveryAddress[]
-    count?: number
+    data: {
+      addresses: DeliveryAddress[]
+      count?: number
+    }
   }
 }
 

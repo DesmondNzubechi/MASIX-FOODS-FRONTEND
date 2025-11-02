@@ -1,6 +1,7 @@
 "use client"
 
 import Link from "next/link"
+import { usePathname } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { ShoppingCart, User, LogOut, Settings, Shield, Menu, X, Phone, Mail, MapPin } from "lucide-react"
 import { useCart } from "@/lib/cart-context"
@@ -10,10 +11,12 @@ import { Card, CardContent } from "@/components/ui/card"
 import { motion, AnimatePresence } from "framer-motion"
 import logo from "../public/logo.png"
 import Image from "next/image"
+import { cn } from "@/lib/utils"
 
 export function Header() {
   const { totalItems } = useCart()
   const { user, isAuthenticated, showLogoutModal } = useAuth()
+  const pathname = usePathname()
   const [showUserMenu, setShowUserMenu] = useState(false)
   const [showMobileMenu, setShowMobileMenu] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
@@ -49,19 +52,19 @@ export function Header() {
 
           {/* Desktop Navigation */}
           <nav className="hidden lg:flex items-center gap-8">
-            <Link href="/" className="text-sm font-medium hover:text-accent transition-colors">
+            <Link href="/" className={cn("text-sm font-medium hover:text-accent transition-colors", pathname === "/" && "text-accent font-semibold")}>
               Home
             </Link>
-            <Link href="/menu" className="text-sm font-medium hover:text-accent transition-colors">
+            <Link href="/menu" className={cn("text-sm font-medium hover:text-accent transition-colors", pathname === "/menu" && "text-accent font-semibold")}>
               Menu
             </Link>
-            <Link href="/how-it-works" className="text-sm font-medium hover:text-accent transition-colors">
+            <Link href="/how-it-works" className={cn("text-sm font-medium hover:text-accent transition-colors", pathname === "/how-it-works" && "text-accent font-semibold")}>
               How It Works
             </Link>
-            <Link href="/about" className="text-sm font-medium hover:text-accent transition-colors">
+            <Link href="/about" className={cn("text-sm font-medium hover:text-accent transition-colors", pathname === "/about" && "text-accent font-semibold")}>
               About Us
             </Link>
-            <Link href="/contact" className="text-sm font-medium hover:text-accent transition-colors">
+            <Link href="/contact" className={cn("text-sm font-medium hover:text-accent transition-colors", pathname === "/contact" && "text-accent font-semibold")}>
               Contact
             </Link>
           </nav>
@@ -243,35 +246,35 @@ export function Header() {
                 <nav className="space-y-2 mb-6">
                   <Link
                     href="/"
-                    className="block px-4 py-3 text-sm font-medium hover:bg-accent/10 rounded-lg transition-colors"
+                    className={cn("block px-4 py-3 text-sm font-medium rounded-lg transition-colors", pathname === "/" ? "bg-accent/20 text-accent font-semibold" : "hover:bg-accent/10")}
                     onClick={() => setShowMobileMenu(false)}
                   >
                     Home
                   </Link>
                   <Link
                     href="/menu"
-                    className="block px-4 py-3 text-sm font-medium hover:bg-accent/10 rounded-lg transition-colors"
+                    className={cn("block px-4 py-3 text-sm font-medium rounded-lg transition-colors", pathname === "/menu" ? "bg-accent/20 text-accent font-semibold" : "hover:bg-accent/10")}
                     onClick={() => setShowMobileMenu(false)}
                   >
                     Menu
                   </Link>
                   <Link
                     href="/how-it-works"
-                    className="block px-4 py-3 text-sm font-medium hover:bg-accent/10 rounded-lg transition-colors"
+                    className={cn("block px-4 py-3 text-sm font-medium rounded-lg transition-colors", pathname === "/how-it-works" ? "bg-accent/20 text-accent font-semibold" : "hover:bg-accent/10")}
                     onClick={() => setShowMobileMenu(false)}
                   >
                     How It Works
                   </Link>
                   <Link
                     href="/about"
-                    className="block px-4 py-3 text-sm font-medium hover:bg-accent/10 rounded-lg transition-colors"
+                    className={cn("block px-4 py-3 text-sm font-medium rounded-lg transition-colors", pathname === "/about" ? "bg-accent/20 text-accent font-semibold" : "hover:bg-accent/10")}
                     onClick={() => setShowMobileMenu(false)}
                   >
                     About Us
                   </Link>
                   <Link
                     href="/contact"
-                    className="block px-4 py-3 text-sm font-medium hover:bg-accent/10 rounded-lg transition-colors"
+                    className={cn("block px-4 py-3 text-sm font-medium rounded-lg transition-colors", pathname === "/contact" ? "bg-accent/20 text-accent font-semibold" : "hover:bg-accent/10")}
                     onClick={() => setShowMobileMenu(false)}
                   >
                     Contact
@@ -291,7 +294,7 @@ export function Header() {
                     </div>
                     <div className="flex items-center gap-3 text-sm text-muted-foreground">
                       <MapPin className="h-4 w-4" />
-                      <span>123 Culinary Street, Lagos</span>
+                      <span>plot94, Providence Street, Lekki Scheme 1, Lagos, Nigeria</span>
                     </div>
                   </div>
                 </div>

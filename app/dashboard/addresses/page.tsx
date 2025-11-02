@@ -56,8 +56,8 @@ export default function AddressesPage() {
     try {
       setLoading(true)
       const response = await userApi.getDeliveryAddresses()
-      if (response.data?.addresses) {
-        setAddresses(response.data.addresses)
+      if (response.data?.data?.addresses) {
+        setAddresses(response.data.data.addresses)
       } else {
         setAddresses([])
       }

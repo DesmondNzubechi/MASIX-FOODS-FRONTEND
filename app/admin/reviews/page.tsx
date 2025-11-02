@@ -30,6 +30,7 @@ import { reviewApi } from "@/lib/api/review"
 import { Review, ReviewFilters } from "@/lib/types/review"
 import { useToast } from "@/hooks/use-toast"
 import { ConfirmationModal } from "@/components/ui/confirmation-modal"
+import { ReviewCardSkeleton } from "@/components/ui/skeletons"
 
 const statusConfig = {
   pending: { color: "bg-yellow-100 text-yellow-700", icon: Clock, text: "Pending" },
@@ -157,10 +158,13 @@ export default function AdminReviewsPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="flex items-center gap-2">
-          <Loader2 className="h-6 w-6 animate-spin" />
-          <span>Loading reviews...</span>
+      <div className="min-h-screen bg-secondary/30">
+        <div className="container mx-auto px-4 py-8">
+          <div className="space-y-4">
+            {[1, 2, 3, 4, 5].map((i) => (
+              <ReviewCardSkeleton key={i} />
+            ))}
+          </div>
         </div>
       </div>
     )

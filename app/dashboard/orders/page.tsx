@@ -10,6 +10,7 @@ import { orderApi } from "@/lib/api/order"
 import { Order } from "@/lib/types/order"
 import { useToast } from "@/hooks/use-toast"
 import { ConfirmationModal } from "@/components/ui/confirmation-modal"
+import { OrderListSkeleton } from "@/components/ui/skeletons"
 
 // Helper function to categorize orders
 const categorizeOrders = (orders: Order[]) => {
@@ -330,12 +331,7 @@ export default function OrdersPage() {
           <p className="text-muted-foreground">Track and manage your orders</p>
         </motion.div>
         
-        <div className="flex items-center justify-center py-12">
-          <div className="flex items-center gap-2">
-            <Loader2 className="h-6 w-6 animate-spin" />
-            <span>Loading orders...</span>
-          </div>
-        </div>
+        <OrderListSkeleton count={5} />
       </div>
     )
   }

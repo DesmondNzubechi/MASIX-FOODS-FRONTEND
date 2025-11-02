@@ -16,6 +16,7 @@ import { MenuItem, MenuFilters } from "@/lib/types/menu"
 import { useCart } from "@/lib/cart-context"
 import { useFavorites } from "@/lib/favorites-context"
 import { useToast } from "@/hooks/use-toast"
+import { MenuGridSkeleton, MenuItemSkeleton } from "@/components/ui/skeletons"
 
 export default function MenuPage() {
   const [searchQuery, setSearchQuery] = useState("")
@@ -38,18 +39,34 @@ export default function MenuPage() {
         // Fetch all menu items and featured items in parallel
         const [menuResponse, featuredResponse] = await Promise.all([
           menuApi.getMenuItems(),
-          menuApi.getFeaturedMenuItems()
+          menuApi.getFeaturedMenuItems() 
         ])
 
-        if (menuResponse.status === "success" && menuResponse.data?.data) {
-          setMenuItems(menuResponse.data.data)
+        console.log('Full Menu Response:', JSON.stringify(menuResponse, null, 2))
+        console.log('Featured Response:', featuredResponse)
+
+        if (menuResponse.status === "success" && menuResponse.data) {
+          console.log('menuResponse.data:', menuResponse.data)
+          console.log('menuResponse.data.data:', menuResponse.data.data)
+           
+          const items = Array.isArray(menuResponse.data.data) 
+            ? menuResponse.data.data 
+            : menuResponse.data.data?.menuItems || []
+          console.log('Extracted menu items:', items)
+          setMenuItems(items)
         } else {
+          console.log('No menu items found in response')
           setMenuItems([])
         }
 
         if (featuredResponse.status === "success" && featuredResponse.data?.data) {
-          setFeaturedItems(featuredResponse.data.data)
+          const items = Array.isArray(featuredResponse.data.data) 
+            ? featuredResponse.data.data 
+            : featuredResponse.data.data.menuItems || []
+          console.log('Featured items array:', items)
+          setFeaturedItems(items)
         } else {
+          console.log('No featured items found in response')
           setFeaturedItems([])
         }
       } catch (err) {
@@ -74,7 +91,7 @@ export default function MenuPage() {
       const matchesSearch = item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
                            item.description.toLowerCase().includes(searchQuery.toLowerCase())
       const matchesCategory = categoryFilter === "all" || item.category === categoryFilter
-      return matchesSearch && matchesCategory && item.published && item.availability
+      return matchesSearch && matchesCategory && item.availability
     })
   }, [menuItems, searchQuery, categoryFilter])
 
@@ -122,16 +139,22 @@ export default function MenuPage() {
         </section>
 
         {/* Featured Section */}
-        {featuredItems && featuredItems.length > 0 && (
-          <section className="py-12 bg-secondary/30">
-            <div className="container mx-auto px-4">
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.6 }}
-              >
-                <h2 className="text-3xl font-bold mb-8 text-center">Featured Dishes</h2>
+        <section className="py-12 bg-secondary/30">
+          <div className="container mx-auto px-4">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6 }}
+            >
+              <h2 className="text-3xl font-bold mb-8 text-center">Featured Dishes</h2>
+              {loading ? (
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                  <MenuItemSkeleton />
+                  <MenuItemSkeleton />
+                  <MenuItemSkeleton />
+                </div>
+              ) : featuredItems && featuredItems.length > 0 ? (
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                   {featuredItems.map((item, index) => (
                     <motion.div
@@ -205,10 +228,10 @@ export default function MenuPage() {
                     </motion.div>
                   ))}
                 </div>
-              </motion.div>
-            </div>
-          </section>
-        )}
+              ) : null}
+            </motion.div>
+          </div>
+        </section>
 
         {/* Search and Filter Section */}
         <section className="py-12">
@@ -257,10 +280,7 @@ export default function MenuPage() {
               <h2 className="text-3xl font-bold mb-8 text-center">All Meals</h2>
               
               {loading ? (
-                <div className="flex justify-center items-center py-12">
-                  <Loader2 className="h-8 w-8 animate-spin" />
-                  <span className="ml-2">Loading menu items...</span>
-                </div>
+                <MenuGridSkeleton count={8} />
               ) : error ? (
                 <div className="text-center py-12">
                   <p className="text-red-600 text-lg mb-4">{error}</p>
@@ -269,7 +289,7 @@ export default function MenuPage() {
                   </Button>
                 </div>
               ) : filteredItems.length > 0 ? (
-                <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-3 gap-6">
                   {filteredItems.map((item, index) => (
                     <motion.div
                       key={item._id}

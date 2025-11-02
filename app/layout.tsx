@@ -5,6 +5,7 @@ import { Analytics } from "@vercel/analytics/next"
 import { CartProvider } from "@/lib/cart-context"
 import { FavoritesProvider } from "@/lib/favorites-context"
 import { AuthProvider } from "@/lib/auth-context"
+import { SmartsuppChat } from "@/components/smartsupp-chat"
 import "./globals.css"
 
 const poppins = Poppins({
@@ -17,6 +18,9 @@ export const metadata: Metadata = {
   title: "Masix Foods - Premium Taste, Maximum Satisfaction",
   description: "Order delicious meals with premium quality and maximum satisfaction",
   generator: "v0.app",
+  icons: {
+    icon: "/logo.png",
+  },
 }
 
 export default function RootLayout({
@@ -33,6 +37,7 @@ export default function RootLayout({
           </CartProvider>
         </AuthProvider>
         <Analytics />
+        <SmartsuppChat />
       </body>
     </html>
   )

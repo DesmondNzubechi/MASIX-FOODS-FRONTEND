@@ -69,6 +69,10 @@ export const menuApi = {
     formData.append('availability', menuData.availability.toString())
     formData.append('featured', menuData.featured.toString())
     
+    if (menuData.stock !== undefined) {
+      formData.append('stock', menuData.stock.toString())
+    }
+    
     if (menuData.discount !== undefined) {
       formData.append('discount', menuData.discount.toString())
     }
@@ -94,8 +98,8 @@ export const menuApi = {
       method: 'GET',
       credentials: 'include',
     })
-
-    return handleApiResponse(response)
+ 
+    return handleApiResponse(response) 
   },
 
   // Get featured menu items
@@ -149,13 +153,28 @@ export const menuApi = {
     if (menuData.price !== undefined) formData.append('price', menuData.price.toString())
     if (menuData.category) formData.append('category', menuData.category)
     if (menuData.availability !== undefined) formData.append('availability', menuData.availability.toString())
+    if (menuData.stock !== undefined) formData.append('stock', menuData.stock.toString())
     if (menuData.featured !== undefined) formData.append('featured', menuData.featured.toString())
     if (menuData.discount !== undefined) formData.append('discount', menuData.discount.toString())
     
     // Add image files if provided
-    if (menuData.images) {
+    if (menuData.images && menuData.images.length > 0) {
       menuData.images.forEach((image, index) => {
         formData.append('images', image)
+      })
+      
+      // Only add keepExistingImages if we're adding new images
+      if (menuData.keepExistingImages !== undefined) {
+        formData.append('keepExistingImages', menuData.keepExistingImages.toString())
+      }
+    }
+    
+    // Add imagesToRemove if provided
+    if (menuData.imagesToRemove && menuData.imagesToRemove.length > 0) {
+      console.log('Sending imagesToRemove:', menuData.imagesToRemove)
+      // For FormData, we need to append each URL separately
+      menuData.imagesToRemove.forEach((url) => {
+        formData.append('imagesToRemove', url)
       })
     }
 

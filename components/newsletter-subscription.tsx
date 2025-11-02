@@ -149,7 +149,7 @@ export function NewsletterSubscription({
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
-            {showNames && (
+            {/* {showNames && (
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <Label htmlFor="firstName">First Name</Label>
@@ -174,7 +174,7 @@ export function NewsletterSubscription({
                   />
                 </div>
               </div>
-            )}
+            )} */}
             <div>
               <Label htmlFor="email">Email Address *</Label>
               <Input
@@ -211,11 +211,11 @@ export function NewsletterSubscription({
     <div className={`space-y-4 ${className}`}>
       <div className="text-center">
         <h3 className="text-xl font-semibold text-foreground mb-2">{title}</h3>
-        <p className="text-muted-foreground">{description}</p>
+        {/* <p className="text-muted-foreground">{description}</p> */}
       </div>
       
       <form onSubmit={handleSubmit} className="space-y-4">
-        {showNames && (
+        {/* {showNames && (
           <div className="grid grid-cols-2 gap-4">
             <Input
               type="text"
@@ -232,7 +232,7 @@ export function NewsletterSubscription({
               disabled={isLoading}
             />
           </div>
-        )}
+        )} */}
         <Input
           type="email"
           placeholder="Enter your email address"

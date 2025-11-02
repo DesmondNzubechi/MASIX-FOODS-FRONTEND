@@ -58,6 +58,7 @@ export interface ChangePasswordRequest {
 }
 
 export interface UpdateProfileRequest {
+  email?: string
   fullName?: string
   phoneNumber?: string
 }

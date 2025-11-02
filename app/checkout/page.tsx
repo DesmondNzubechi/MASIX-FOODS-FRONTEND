@@ -2,7 +2,7 @@
 
 import type React from "react"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { motion } from "framer-motion"
 import Image from "next/image"
 import { useRouter } from "next/navigation"
@@ -14,21 +14,24 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Separator } from "@/components/ui/separator"
-import { ShoppingBag, MapPin, Phone, User, CreditCard, Loader2 } from "lucide-react"
+import { ShoppingBag, MapPin, Phone, User, CreditCard, Loader2, Mail } from "lucide-react"
 import { useCart } from "@/lib/cart-context"
 import { useToast } from "@/hooks/use-toast"
 import { orderApi } from "@/lib/api/order"
 import { CreateOrderRequest } from "@/lib/types/order"
 import { useAuth } from "@/lib/auth-context"
+import { userApi } from "@/lib/api/user"
+import { DeliveryAddress } from "@/lib/types/user"
 
 export default function CheckoutPage() {
   const { items, totalItems, totalPrice, clearCart } = useCart()
   const router = useRouter()
   const { toast } = useToast()
-  const { user } = useAuth()
+  const { user, isAuthenticated } = useAuth()
 
   const [formData, setFormData] = useState({
     name: "",
+    email: "",
     phone: "",
     address: "",
     city: "",
@@ -38,6 +41,53 @@ export default function CheckoutPage() {
     deliveryNote: "",
   })
   const [isPlacingOrder, setIsPlacingOrder] = useState(false)
+  const [savedAddresses, setSavedAddresses] = useState<DeliveryAddress[]>([])
+  const [loadingAddresses, setLoadingAddresses] = useState(false)
+
+  // Fetch saved addresses and pre-fill form for authenticated users
+  useEffect(() => {
+    const fetchSavedAddresses = async () => {
+      if (!isAuthenticated || !user) return
+
+      try {
+        setLoadingAddresses(true)
+        const response = await userApi.getDeliveryAddresses()
+        if (response.data?.data?.addresses) {
+          setSavedAddresses(response.data.data.addresses)
+          
+          // Pre-fill with user's info
+          setFormData(prev => ({
+            ...prev,
+            name: user.fullName || "",
+            email: user.email || "",
+            phone: user.phoneNumber || "",
+          }))
+
+          // Find and pre-fill default address
+          const defaultAddress = response.data.data.addresses.find(addr => addr.isDefault)
+          if (defaultAddress) {
+            setFormData(prev => ({
+              ...prev,
+              address: defaultAddress.street,
+              city: defaultAddress.city,
+              state: defaultAddress.state,
+              country: defaultAddress.country,
+              zipCode: defaultAddress.zipCode,
+              phone: defaultAddress.phoneNumber,
+              deliveryNote: defaultAddress.deliveryInstructions || "",
+            }))
+          }
+        }
+      } catch (error) {
+        console.error('Error fetching saved addresses:', error)
+        // Don't show error toast, just fail silently and let user enter manually
+      } finally {
+        setLoadingAddresses(false)
+      }
+    }
+
+    fetchSavedAddresses()
+  }, [isAuthenticated, user])
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setFormData({
@@ -58,7 +108,7 @@ export default function CheckoutPage() {
           quantity: item.quantity,
           price: item.price,
           name: item.name,
-          specialInstructions: item.specialInstructions || undefined
+          specialInstructions: item.specialNote || undefined
         })),
         deliveryAddress: {
           street: formData.address,
@@ -72,14 +122,12 @@ export default function CheckoutPage() {
         orderType: "delivery",
         paymentMethod: "paystack",
         deliveryFee: 0,
-        // Include customer info for unauthenticated users
-        ...(user ? {} : {
-          customerInfo: {
-            fullName: formData.name,
-            email: "", // You might want to add email field to the form
-            phoneNumber: formData.phone
-          }
-        })
+        // Include customer info for both authenticated and unauthenticated users
+        customerInfo: {
+          fullName: formData.name,
+          email: formData.email,
+          phoneNumber: formData.phone
+        }
       }
 
       const response = await orderApi.createOrder(orderData)
@@ -175,7 +223,21 @@ export default function CheckoutPage() {
                             required
                           />
                         </div>
-
+                        <div>
+                          <Label htmlFor="email" className="flex items-center gap-2 mb-2">
+                            <Mail className="h-4 w-4" />
+                            Email
+                          </Label>
+                          <Input
+                            id="email"
+                            name="email"
+                            type="text"
+                            placeholder="Enter your email"
+                            value={formData.email}
+                            onChange={handleInputChange}
+                            required
+                          />
+                        </div>
                         <div>
                           <Label htmlFor="phone" className="flex items-center gap-2 mb-2">
                             <Phone className="h-4 w-4" />

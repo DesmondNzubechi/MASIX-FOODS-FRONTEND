@@ -139,4 +139,11 @@
   body {
     @apply bg-background text-foreground;
   }
+  
+  /* Hide Next.js Turbopack indicator button */
+  #__next-build-indicator,
+  [data-nextjs-indicator],
+  [data-nextjs-build-indicator] {
+    display: none !important;
+  }
 }

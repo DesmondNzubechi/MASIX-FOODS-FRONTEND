@@ -9,6 +9,7 @@ import { LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, R
 import { adminApi } from "@/lib/api/admin"
 import { DashboardOverview, RecentOrder, LowStockMenuItem, PendingReview } from "@/lib/types/admin"
 import { Loader2 } from "lucide-react"
+import { DashboardOverviewSkeleton, OrderCardSkeleton } from "@/components/ui/skeletons"
 
 // Helper function to format currency
 const formatCurrency = (amount: number) => {
@@ -70,10 +71,7 @@ export default function AdminOverview() {
 
   if (loading) {
     return (
-      <div className="flex justify-center items-center py-12">
-        <Loader2 className="h-8 w-8 animate-spin" />
-        <span className="ml-2">Loading dashboard...</span>
-      </div>
+      <DashboardOverviewSkeleton />
     )
   }
 
@@ -259,23 +257,26 @@ export default function AdminOverview() {
                 dashboardData.recentOrders.map((order) => (
                   <div
                     key={order._id}
-                    className="flex items-center justify-between p-4 rounded-lg border border-border hover:bg-secondary/50 transition-colors"
+                    className="flex flex-col sm:flex-row sm:items-center sm:justify-between p-4 rounded-lg border border-border hover:bg-secondary/50 transition-colors gap-3"
                   >
-                    <div className="flex items-center gap-4">
-                      <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+                    <div className="flex items-center gap-3 sm:gap-4 flex-1 min-w-0">
+                      <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
                         <Package className="h-5 w-5 text-primary" />
                       </div>
-                      <div>
-                        <p className="font-medium text-foreground">#{order._id.slice(-8)}</p>
-                        <p className="text-sm text-muted-foreground">
+                      <div className="min-w-0 flex-1">
+                        <p className="font-medium text-foreground truncate">#{order._id.slice(-8)}</p>
+                        <p className="text-sm text-muted-foreground truncate">
                           {order.user?.fullName || order.customerInfo?.fullName || 'Guest User'}
                         </p>
+                        <div className="md:hidden text-xs text-muted-foreground mt-1">
+                          {order.orderType} • {order.status}
+                        </div>
                       </div>
                     </div>
-                    <div className="hidden md:block text-sm text-muted-foreground max-w-xs truncate">
+                    <div className="hidden md:block text-sm text-muted-foreground max-w-xs truncate ml-4">
                       {order.orderType} • {order.status}
                     </div>
-                    <div className="flex items-center gap-4">
+                    <div className="flex items-center justify-between sm:justify-end gap-3 sm:gap-4">
                       <Badge
                         variant={
                           order.status === "delivered" ? "default" :
@@ -287,8 +288,8 @@ export default function AdminOverview() {
                         {order.status.charAt(0).toUpperCase() + order.status.slice(1)}
                       </Badge>
                       <div className="text-right">
-                        <p className="font-semibold text-foreground min-w-[80px]">{formatCurrency(order.totalAmount)}</p>
-                        <p className="text-xs text-muted-foreground">{formatDate(order.createdAt)}</p>
+                        <p className="font-semibold text-foreground whitespace-nowrap">{formatCurrency(order.totalAmount)}</p>
+                        <p className="text-xs text-muted-foreground whitespace-nowrap">{formatDate(order.createdAt)}</p>
                       </div>
                     </div>
                   </div>

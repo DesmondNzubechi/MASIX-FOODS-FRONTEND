@@ -37,6 +37,7 @@ import {
   InventoryStatus 
 } from "@/lib/types/admin"
 import { Loader2 } from "lucide-react"
+import { ChartSkeleton, StatsCardSkeleton, PageHeaderSkeleton } from "@/components/ui/skeletons"
 
 // Helper function to format currency
 const formatCurrency = (amount: number) => {
@@ -99,9 +100,17 @@ export default function AdminReports() {
 
   if (loading) {
     return (
-      <div className="flex justify-center items-center py-12">
-        <Loader2 className="h-8 w-8 animate-spin" />
-        <span className="ml-2">Loading reports...</span>
+      <div className="space-y-8">
+        <PageHeaderSkeleton />
+        <div className="grid gap-6 lg:grid-cols-3">
+          <ChartSkeleton />
+          <ChartSkeleton />
+          <ChartSkeleton />
+        </div>
+        <div className="grid gap-6 lg:grid-cols-2">
+          <ChartSkeleton />
+          <ChartSkeleton />
+        </div>
       </div>
     )
   }

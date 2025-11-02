@@ -253,9 +253,9 @@ export default function ContactPage() {
                       <div>
                         <h3 className="font-semibold text-lg mb-1">Address</h3>
                         <p className="text-muted-foreground">
-                          123 Culinary Street
+                          Plot94, Providence Street, Lekki Scheme 1
                           <br />
-                          Lagos, Nigeria 100001
+                          Lagos, Nigeria
                         </p>
                       </div>
                     </div>

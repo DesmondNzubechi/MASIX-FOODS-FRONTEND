@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
-import { Star, ArrowLeft, Plus, Minus, Heart } from "lucide-react"
+import { Star, ArrowLeft, Plus, Minus, Heart, ChevronLeft, ChevronRight } from "lucide-react"
 import { useCart } from "@/lib/cart-context"
 import { useFavorites } from "@/lib/favorites-context"
 import { useToast } from "@/hooks/use-toast"
@@ -23,9 +23,20 @@ export default function MenuDetailClient({ item }: { item: MenuItem }) {
   const [selectedAddOns, setSelectedAddOns] = useState<string[]>([])
   const [portionSize, setPortionSize] = useState<string>("")
   const [specialNote, setSpecialNote] = useState("")
+  const [currentImageIndex, setCurrentImageIndex] = useState(0)
   const { addItem } = useCart()
   const { toggleFavorite, isFavorite } = useFavorites()
   const { toast } = useToast()
+  
+  const images = item.images || []
+  
+  const nextImage = () => {
+    setCurrentImageIndex((prev) => (prev + 1) % images.length)
+  }
+  
+  const prevImage = () => {
+    setCurrentImageIndex((prev) => (prev - 1 + images.length) % images.length)
+  }
 
   const handleAddToCart = () => {
     addItem({
@@ -64,18 +75,25 @@ export default function MenuDetailClient({ item }: { item: MenuItem }) {
         <section className="py-8">
           <div className="container mx-auto px-4">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
-              {/* Image Gallery */}
+              {/* Image Gallery with Carousel */}
               <motion.div
                 initial={{ opacity: 0, x: -20 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.6 }}
               >
                 <div className="relative h-96 lg:h-[500px] w-full rounded-xl overflow-hidden group">
-                  <Image src={item.images[0] || "/placeholder.svg"} alt={item.name} fill className="object-cover" />
+                  <Image 
+                    src={images[currentImageIndex] || "/placeholder.svg"} 
+                    alt={`${item.name} - Image ${currentImageIndex + 1}`} 
+                    fill 
+                    className="object-cover transition-opacity duration-300" 
+                  />
+                  
+                  {/* Favorite Button */}
                   <Button
                     size="icon"
                     variant="ghost"
-                    className="absolute top-4 right-4 h-12 w-12 rounded-full bg-white/90 hover:bg-white transition-all"
+                    className="absolute top-4 right-4 h-12 w-12 rounded-full bg-white/90 hover:bg-white transition-all z-10"
                     onClick={(e) => {
                       e.preventDefault()
                       const wasFavorite = isFavorite(item._id)
@@ -97,7 +115,73 @@ export default function MenuDetailClient({ item }: { item: MenuItem }) {
                   >
                     <Heart className={`h-6 w-6 ${isFavorite(item._id) ? 'fill-red-500 text-red-500' : ''}`} />
                   </Button>
+                  
+                  {/* Carousel Navigation */}
+                  {images.length > 1 && (
+                    <>
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        className="absolute left-4 top-1/2 -translate-y-1/2 h-12 w-12 rounded-full bg-white/90 hover:bg-white transition-all z-10"
+                        onClick={prevImage}
+                      >
+                        <ChevronLeft className="h-6 w-6" />
+                      </Button>
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        className="absolute right-4 top-1/2 -translate-y-1/2 h-12 w-12 rounded-full bg-white/90 hover:bg-white transition-all z-10"
+                        onClick={nextImage}
+                      >
+                        <ChevronRight className="h-6 w-6" />
+                      </Button>
+                      
+                      {/* Image Indicators */}
+                      <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2 z-10">
+                        {images.map((_, index) => (
+                          <button
+                            key={index}
+                            onClick={() => setCurrentImageIndex(index)}
+                            className={`h-2 rounded-full transition-all ${
+                              index === currentImageIndex 
+                                ? 'w-8 bg-white' 
+                                : 'w-2 bg-white/50 hover:bg-white/75'
+                            }`}
+                          />
+                        ))}
+                      </div>
+                      
+                      {/* Image Counter */}
+                      <div className="absolute top-4 left-4 bg-black/50 text-white px-3 py-1 rounded-full text-sm z-10">
+                        {currentImageIndex + 1} / {images.length}
+                      </div>
+                    </>
+                  )}
                 </div>
+                
+                {/* Thumbnail Gallery */}
+                {images.length > 1 && (
+                  <div className="grid grid-cols-4 gap-2 mt-4">
+                    {images.map((image, index) => (
+                      <button
+                        key={index}
+                        onClick={() => setCurrentImageIndex(index)}
+                        className={`relative h-20 rounded-lg overflow-hidden border-2 transition-all ${
+                          index === currentImageIndex 
+                            ? 'border-accent ring-2 ring-accent/20' 
+                            : 'border-transparent hover:border-gray-300'
+                        }`}
+                      >
+                        <Image 
+                          src={image} 
+                          alt={`${item.name} thumbnail ${index + 1}`}
+                          fill
+                          className="object-cover"
+                        />
+                      </button>
+                    ))}
+                </div>
+                )}
               </motion.div>
 
               {/* Product Info */}

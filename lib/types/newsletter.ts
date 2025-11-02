@@ -27,22 +27,28 @@ export interface NewsletterSubscriptionResponse {
 export interface NewsletterSubscriber {
   _id: string;
   email: string;
-  firstName?: string;
-  lastName?: string;
-  status: 'active' | 'inactive';
+  isActive: boolean;
+  subscribedAt: string;
   tags: string[];
   source: string;
-  subscribedAt: string;
-  lastEmailSent?: string;
+  createdAt: string;
+  updatedAt: string;
+  fullName?: string;
+  id?: string;
 }
 
 export interface NewsletterSubscribersResponse {
   status: string;
-  results: number;
-  total: number;
-  data: {
-    subscribers: NewsletterSubscriber[];
+  message: string;
+  data?: {
+    data: {
+      subscribers: NewsletterSubscriber[];
+      total: number;
+      page: number;
+      limit: number;
+    };
   };
+  total?: number; // Legacy support
 }
 
 export interface BulkEmailRequest {
@@ -58,15 +64,13 @@ export interface BulkEmailResponse {
   status: string;
   message: string;
   data: {
-    campaign: {
-      _id: string;
-      subject: string;
-      totalTargeted: number;
+    data: {
+      totalSubscribers: number;
       emailsSent: number;
       emailsFailed: number;
       failedEmails: string[];
-      successRate: number;
-      sentAt: string;
+      success: boolean;
+      message: string;
     };
   };
 }

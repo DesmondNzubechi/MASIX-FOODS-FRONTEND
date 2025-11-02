@@ -7,6 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { OrderListSkeleton, PageHeaderSkeleton } from "@/components/ui/skeletons"
 import {
   Dialog,
   DialogContent,
@@ -21,14 +22,16 @@ import { Order } from "@/lib/types/order"
 import { useToast } from "@/hooks/use-toast"
 import { ConfirmationModal } from "@/components/ui/confirmation-modal"
 
-const statusConfig = {
-  pending: { color: "bg-yellow-100 text-yellow-700", icon: Clock, text: "Pending" },
+const statusConfig: Record<string, { color: string; icon: any; text: string }> = {
+  pending: { color: "bg-yellow-100 text-yellow-700", icon: Clock, text: "Pending_payment" },
   confirmed: { color: "bg-blue-100 text-blue-700", icon: Clock, text: "Confirmed" },
   preparing: { color: "bg-orange-100 text-orange-700", icon: Package, text: "Preparing" },
   ready: { color: "bg-purple-100 text-purple-700", icon: Package, text: "Ready" },
   delivered: { color: "bg-green-100 text-green-700", icon: CheckCircle, text: "Delivered" },
   picked_up: { color: "bg-green-100 text-green-700", icon: CheckCircle, text: "Picked Up" },
   cancelled: { color: "bg-red-100 text-red-700", icon: XCircle, text: "Cancelled" },
+  // Fallback for any unexpected statuses
+  pending_payment: { color: "bg-yellow-100 text-yellow-700", icon: Clock, text: "Pending Payment" },
 }
 
 export default function OrdersManagement() {
@@ -150,17 +153,8 @@ export default function OrdersManagement() {
   if (loading) {
     return (
       <div className="space-y-6">
-        <div>
-          <h1 className="text-3xl font-bold text-foreground">Order Management</h1>
-          <p className="text-muted-foreground mt-1">View and manage all customer orders</p>
-        </div>
-        
-        <div className="flex items-center justify-center py-12">
-          <div className="flex items-center gap-2">
-            <Loader2 className="h-6 w-6 animate-spin" />
-            <span>Loading orders...</span>
-          </div>
-        </div>
+        <PageHeaderSkeleton />
+        <OrderListSkeleton count={5} />
       </div>
     )
   }
@@ -213,7 +207,7 @@ export default function OrdersManagement() {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All Orders</SelectItem>
-                <SelectItem value="pending">Pending</SelectItem>
+                <SelectItem value="pending_payment">Pending</SelectItem>
                 <SelectItem value="confirmed">Confirmed</SelectItem>
                 <SelectItem value="preparing">Preparing</SelectItem>
                 <SelectItem value="ready">Ready</SelectItem>
@@ -236,7 +230,7 @@ export default function OrdersManagement() {
           <div className="space-y-4">
             {filteredOrders.map((order, index) => {
               const customerInfo = getCustomerInfo(order)
-              const statusInfo = statusConfig[order.status as keyof typeof statusConfig]
+              const statusInfo = statusConfig[order.status] || { color: "bg-gray-100 text-gray-700", icon: Package, text: order.status }
               const StatusIcon = statusInfo.icon
               
               return (
@@ -366,7 +360,7 @@ export default function OrdersManagement() {
                                 <SelectValue placeholder="Update status" />
                               </SelectTrigger>
                               <SelectContent>
-                                <SelectItem value="pending_payment">Pending</SelectItem>
+                                <SelectItem value="pending">Pending</SelectItem>
                                 <SelectItem value="confirmed">Confirmed</SelectItem>
                                 <SelectItem value="preparing">Preparing</SelectItem>
                                 <SelectItem value="ready">Ready</SelectItem>

@@ -203,7 +203,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     try {
       const response = await authApi.updateMe(userData)
       if (response.success && response.data) {
-        setUser(response.data.user)
+        setUser(response.data.user) 
       } else {
         throw new Error(response.message || 'Update failed')
       }

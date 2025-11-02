@@ -4,6 +4,7 @@ import { useEffect, useState } from "react"
 import { menuApi } from "@/lib/api/menu"
 import { MenuItem } from "@/lib/types/menu"
 import MenuDetailClient from "./menu-detail-client"
+import { MenuDetailSkeleton } from "@/components/ui/skeletons"
 
 export default function MenuDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const [item, setItem] = useState<MenuItem | null>(null)
@@ -40,14 +41,7 @@ export default function MenuDetailPage({ params }: { params: Promise<{ id: strin
   }, [params])
 
   if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
-          <p>Loading menu item...</p>
-        </div>
-      </div>
-    )
+    return <MenuDetailSkeleton />
   }
 
   if (error || !item) {

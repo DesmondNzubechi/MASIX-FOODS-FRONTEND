@@ -20,8 +20,8 @@ const handleApiResponse = async (response: Response) => {
   }
   
   // Check for HTTP errors first
-  if (!response.ok) {
-    const errorMessage = data.message || data.error?.message || 'An error occurred'
+  if (!response.status) {
+    const errorMessage = data.error || data.error?.message || 'An error occurred'
     throw new Error(errorMessage)
   }
   
@@ -43,8 +43,8 @@ export const orderApi = {
   // Create a new order (supports both authenticated and unauthenticated users)
   createOrder: async (orderData: CreateOrderRequest): Promise<ApiResponse<CreateOrderResponse>> => {
     const response = await fetch(`${BASE_URL}/api/v1/orders`, {
-      method: 'POST',
-      headers: {
+      method: 'POST', 
+      headers: {  
         'Content-Type': 'application/json',
       },
       credentials: 'include', // Include cookies for authentication if available

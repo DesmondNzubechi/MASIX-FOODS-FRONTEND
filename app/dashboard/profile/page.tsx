@@ -40,7 +40,7 @@ export default function ProfilePage() {
         confirmNewPassword: "",
       })
     }
-  }, [user])
+  }, [user]) 
 
   const handleProfileUpdate = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -50,6 +50,7 @@ export default function ProfilePage() {
 
     try {
       await updateUser({
+        email: formData.email,
         fullName: formData.fullName,
         phoneNumber: formData.phoneNumber,
       })
@@ -59,7 +60,7 @@ export default function ProfilePage() {
     } finally {
       setIsLoading(false)
     }
-  }
+  } 
 
   const handlePasswordChange = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -138,12 +139,12 @@ export default function ProfilePage() {
                       id="email"
                       type="email"
                       value={formData.email}
-                      className="pl-10 bg-muted"
+                      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                      className="pl-10"
                       placeholder="Enter your email"
-                      disabled
+                      required
                     />
                   </div>
-                  <p className="text-sm text-muted-foreground">Email cannot be changed</p>
                 </div>
 
                 <div className="space-y-2">

@@ -86,7 +86,7 @@ export interface Order {
   createdAt: string
   updatedAt: string
   __v: number
-}
+} 
 
 export interface PaymentInfo {
   authorizationUrl: string

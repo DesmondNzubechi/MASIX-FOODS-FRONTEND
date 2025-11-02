@@ -11,6 +11,7 @@ import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import { orderApi } from "@/lib/api/order"
 import { Order } from "@/lib/types/order"
+import { StatsCardSkeleton, OrderCardSkeleton } from "@/components/ui/skeletons"
 
 const shortcuts = [
   {
@@ -100,9 +101,9 @@ export default function DashboardPage() {
     },
     {
       title: "Account Status",
-      value: user?.isEmailVerified ? "Verified" : "Pending",
-      icon: user?.isEmailVerified ? CheckCircle : Clock,
-      color: user?.isEmailVerified ? "text-green-600" : "text-yellow-600",
+      value: user?.emailVerified ? "Verified" : "Pending",
+      icon: user?.emailVerified ? CheckCircle : Clock,
+      color: user?.emailVerified ? "text-green-600" : "text-yellow-600",
       bgColor: user?.isEmailVerified ? "bg-green-100" : "bg-yellow-100",
     },
   ]
@@ -127,7 +128,7 @@ export default function DashboardPage() {
   const greeting = currentHour < 12 ? 'Good morning' : currentHour < 18 ? 'Good afternoon' : 'Good evening'
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-8 overflow-x-hidden">
       {/* Welcome Section */}
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
         <h1 className="text-3xl font-bold text-foreground mb-2">
@@ -139,7 +140,7 @@ export default function DashboardPage() {
       </motion.div>
 
       {/* Email Verification Alert */}
-      {user && !user.isEmailVerified && (
+      {/* {user && !user.isEmailVerified && (
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -164,7 +165,7 @@ export default function DashboardPage() {
             </CardContent>
           </Card>
         </motion.div>
-      )}
+      )} */}
 
       {/* User Profile Card */}
       <motion.div
@@ -183,11 +184,11 @@ export default function DashboardPage() {
                 <p className="text-muted-foreground">{user?.email}</p>
                 <div className="flex items-center gap-2 mt-2">
                   <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${
-                    user?.isEmailVerified 
+                    user?.emailVerified 
                       ? 'bg-green-100 text-green-700' 
                       : 'bg-yellow-100 text-yellow-700'
                   }`}>
-                    {user?.isEmailVerified ? (
+                    {user?.emailVerified ? (
                       <>
                         <CheckCircle className="h-3 w-3" />
                         Email Verified
@@ -207,11 +208,11 @@ export default function DashboardPage() {
                   )}
                 </div>
               </div>
-              <Link href="/dashboard/profile">
+              {/* <Link href="/dashboard/profile">
                 <Button variant="outline" size="sm">
                   Edit Profile
                 </Button>
-              </Link>
+              </Link> */}
             </div>
           </CardContent>
         </Card>
@@ -288,14 +289,7 @@ export default function DashboardPage() {
           </Link>
         </div>
         {ordersLoading ? (
-          <Card>
-            <CardContent className="p-12">
-              <div className="flex items-center justify-center gap-2">
-                <Loader2 className="h-5 w-5 animate-spin" />
-                <span>Loading recent orders...</span>
-              </div>
-            </CardContent>
-          </Card>
+          <OrderCardSkeleton />
         ) : recentOrders.length > 0 ? (
           <div className="space-y-4">
             {recentOrders.map((order) => {

@@ -23,6 +23,7 @@ import {
 import { adminApi } from "@/lib/api/admin"
 import { AnalyticsOverview, MonthlySales, TopMenuItem, SalesByCategory, CustomerDemographics, InventoryStatus } from "@/lib/types/admin"
 import { Loader2 } from "lucide-react"
+import { ChartSkeleton, StatsCardSkeleton, PageHeaderSkeleton } from "@/components/ui/skeletons"
 
 // Helper function to format currency
 const formatCurrency = (amount: number) => {
@@ -62,9 +63,18 @@ export default function AdminAnalytics() {
 
   if (loading) {
     return (
-      <div className="flex justify-center items-center py-12">
-        <Loader2 className="h-8 w-8 animate-spin" />
-        <span className="ml-2">Loading analytics...</span>
+      <div className="space-y-8">
+        <PageHeaderSkeleton />
+        <div className="grid gap-6 md:grid-cols-3">
+          <StatsCardSkeleton />
+          <StatsCardSkeleton />
+          <StatsCardSkeleton />
+        </div>
+        <div className="grid gap-6 lg:grid-cols-2">
+          <ChartSkeleton />
+          <ChartSkeleton />
+        </div>
+        <ChartSkeleton />
       </div>
     )
   }

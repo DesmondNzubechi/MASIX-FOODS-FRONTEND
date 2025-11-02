@@ -471,7 +471,7 @@ export default function HomePage() {
             </div>
 
             <div className="relative">
-              <div className="relative w-full h-[400px] rounded-l-full overflow-hidden">
+              <div className="relative w-full  h-[400px] rounded-l-full overflow-hidden">
                 <Image
                   src="/healthy-almond-vegetables-stew-1024x576 1.jpg"
                   alt="Premium food presentation"

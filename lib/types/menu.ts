@@ -6,6 +6,7 @@ export interface MenuItem {
   category: string;
   images: string[];
   availability: boolean;
+  stock?: number;
   ratings: number;
   numReviews: number;
   featured: boolean;
@@ -34,6 +35,7 @@ export interface CreateMenuItemRequest {
   category: string;
   images: File[];
   availability: boolean;
+  stock?: number;
   featured: boolean;
   discount?: number;
 }
@@ -45,8 +47,11 @@ export interface UpdateMenuItemRequest {
   category?: string;
   images?: File[];
   availability?: boolean;
+  stock?: number;
   featured?: boolean;
   discount?: number;
+  keepExistingImages?: boolean;
+  imagesToRemove?: string[];
 }
 
 export interface CreateReviewRequest {
