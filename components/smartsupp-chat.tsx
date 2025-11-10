@@ -12,6 +12,7 @@ export function SmartsuppChat() {
           __html: `
             var _smartsupp = _smartsupp || {};
             _smartsupp.key = '69478c48d960601743444624376532bc617cf628';
+            _smartsupp.orientation = "left";
             window.smartsupp||(function(d) {
               var s,c,o=smartsupp=function(){ o._.push(arguments)};o._=[];
               s=d.getElementsByTagName('script')[0];c=d.createElement('script');

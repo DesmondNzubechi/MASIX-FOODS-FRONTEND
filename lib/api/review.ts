@@ -8,6 +8,7 @@ import {
   ApiResponse,
 } from '@/lib/types/review'
 import { getApiBaseUrl } from '@/lib/utils'
+import { getAuthHeaders } from './utils'
 
 const BASE_URL = getApiBaseUrl()
 
@@ -57,12 +58,12 @@ const buildQueryString = (filters: ReviewFilters = {}) => {
 export const reviewApi = {
   // Create a new review
   createReview: async (reviewData: ReviewCreate): Promise<ReviewResponse> => {
+    const headers = getAuthHeaders()
+    
     const response = await fetch(`${BASE_URL}/api/v1/reviews`, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      credentials: 'include', // Include cookies for authentication
+      headers,
+      credentials: 'include', // Include cookies for desktop browsers
       body: JSON.stringify(reviewData),
     })
     
@@ -71,12 +72,12 @@ export const reviewApi = {
 
   // Get reviews for a specific menu item
   getReviewsForMenuItem: async (menuItemId: string): Promise<ReviewsListResponse> => {
+    const headers = getAuthHeaders()
+    
     const response = await fetch(`${BASE_URL}/api/v1/reviews/menu-item/${menuItemId}`, {
       method: 'GET',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      credentials: 'include',
+      headers,
+      credentials: 'include', // Include cookies for desktop browsers
     })
     
     return handleApiResponse(response)
@@ -84,12 +85,12 @@ export const reviewApi = {
 
   // Delete a review
   deleteReview: async (reviewId: string): Promise<ApiResponse> => {
+    const headers = getAuthHeaders()
+    
     const response = await fetch(`${BASE_URL}/api/v1/reviews/${reviewId}`, {
       method: 'DELETE',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      credentials: 'include',
+      headers,
+      credentials: 'include', // Include cookies for desktop browsers
     })
     
     return handleApiResponse(response)
@@ -97,12 +98,12 @@ export const reviewApi = {
 
   // Get pending reviews (Admin only)
   getPendingReviews: async (): Promise<ReviewsListResponse> => {
+    const headers = getAuthHeaders()
+    
     const response = await fetch(`${BASE_URL}/api/v1/reviews/pending`, {
       method: 'GET',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      credentials: 'include',
+      headers,
+      credentials: 'include', // Include cookies for desktop browsers
     })
     
     return handleApiResponse(response)
@@ -111,12 +112,12 @@ export const reviewApi = {
   // Get all reviews with filters (Admin only)
   getAllReviews: async (filters: ReviewFilters = {}): Promise<ReviewsPaginatedResponse> => {
     const queryString = buildQueryString(filters)
+    const headers = getAuthHeaders()
+    
     const response = await fetch(`${BASE_URL}/api/v1/reviews/all${queryString}`, {
       method: 'GET',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      credentials: 'include',
+      headers,
+      credentials: 'include', // Include cookies for desktop browsers
     })
     
     return handleApiResponse(response)
@@ -124,12 +125,12 @@ export const reviewApi = {
 
   // Update review status (Admin only)
   updateReviewStatus: async (reviewId: string, statusData: ReviewStatusUpdate): Promise<ReviewResponse> => {
+    const headers = getAuthHeaders()
+    
     const response = await fetch(`${BASE_URL}/api/v1/reviews/${reviewId}/status`, {
       method: 'PATCH',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      credentials: 'include',
+      headers,
+      credentials: 'include', // Include cookies for desktop browsers
       body: JSON.stringify(statusData),
     })
     

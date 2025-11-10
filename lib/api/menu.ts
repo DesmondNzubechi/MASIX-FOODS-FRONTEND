@@ -10,8 +10,19 @@ import {
   Pagination
 } from '@/lib/types/menu'
 import { getApiBaseUrl } from '@/lib/utils'
+import { getAuthHeader } from '@/lib/token-storage'
 
 const BASE_URL = getApiBaseUrl()
+
+// Helper to get headers for FormData requests (can't use getAuthHeaders since we can't set Content-Type)
+const getFormDataHeaders = (): Record<string, string> => {
+  const headers: Record<string, string> = {}
+  const authHeader = getAuthHeader()
+  if (authHeader) {
+    headers['Authorization'] = authHeader
+  }
+  return headers
+}
 
 // Helper function to handle API responses
 const handleApiResponse = async (response: Response) => {
@@ -82,9 +93,12 @@ export const menuApi = {
       formData.append('images', image)
     })
 
+    const headers = getFormDataHeaders()
+    
     const response = await fetch(`${BASE_URL}/api/v1/menu`, {
       method: 'POST',
       credentials: 'include',
+      headers,
       body: formData,
     })
 
@@ -125,9 +139,12 @@ export const menuApi = {
   // Get all menu items including unpublished (Admin only)
   getAllMenuItems: async (filters: MenuFilters = {}): Promise<MenuResponse> => {
     const queryString = buildQueryString(filters)
+    const headers = getFormDataHeaders()
+    
     const response = await fetch(`${BASE_URL}/api/v1/menu/all${queryString}`, {
       method: 'GET',
       credentials: 'include',
+      headers,
     })
 
     return handleApiResponse(response)
@@ -171,16 +188,18 @@ export const menuApi = {
     
     // Add imagesToRemove if provided
     if (menuData.imagesToRemove && menuData.imagesToRemove.length > 0) {
-      console.log('Sending imagesToRemove:', menuData.imagesToRemove)
       // For FormData, we need to append each URL separately
       menuData.imagesToRemove.forEach((url) => {
         formData.append('imagesToRemove', url)
       })
     }
 
+    const headers = getFormDataHeaders()
+    
     const response = await fetch(`${BASE_URL}/api/v1/menu/${id}`, {
       method: 'PATCH',
       credentials: 'include',
+      headers,
       body: formData,
     })
 
@@ -189,9 +208,12 @@ export const menuApi = {
 
   // Delete a menu item
   deleteMenuItem: async (id: string): Promise<ApiResponse> => {
+    const headers = getFormDataHeaders()
+    
     const response = await fetch(`${BASE_URL}/api/v1/menu/${id}`, {
       method: 'DELETE',
       credentials: 'include',
+      headers,
     })
 
     return handleApiResponse(response)
@@ -199,11 +221,17 @@ export const menuApi = {
 
   // Create a menu item review
   createReview: async (menuItemId: string, reviewData: CreateReviewRequest): Promise<ApiResponse<{ review: any }>> => {
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+    }
+    const authHeader = getAuthHeader()
+    if (authHeader) {
+      headers['Authorization'] = authHeader
+    }
+    
     const response = await fetch(`${BASE_URL}/api/v1/menu/${menuItemId}/reviews`, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
+      headers,
       credentials: 'include',
       body: JSON.stringify(reviewData),
     })
@@ -213,11 +241,17 @@ export const menuApi = {
 
   // Delete specific images from a menu item
   deleteMenuItemImages: async (menuItemId: string, imageUrls: string[]): Promise<ApiResponse> => {
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+    }
+    const authHeader = getAuthHeader()
+    if (authHeader) {
+      headers['Authorization'] = authHeader
+    }
+    
     const response = await fetch(`${BASE_URL}/api/v1/menu/${menuItemId}/images`, {
       method: 'DELETE',
-      headers: {
-        'Content-Type': 'application/json',
-      },
+      headers,
       credentials: 'include',
       body: JSON.stringify({ imageUrls }),
     })
@@ -227,9 +261,12 @@ export const menuApi = {
 
   // Publish a menu item (admin only)
   publishMenuItem: async (id: string): Promise<ApiResponse<{ menuItem: MenuItem }>> => {
+    const headers = getFormDataHeaders()
+    
     const response = await fetch(`${BASE_URL}/api/v1/menu/${id}/publish`, {
       method: 'PATCH',
       credentials: 'include',
+      headers,
     })
 
     return handleApiResponse(response)
@@ -237,9 +274,12 @@ export const menuApi = {
 
   // Unpublish a menu item (admin only)
   unpublishMenuItem: async (id: string): Promise<ApiResponse<{ menuItem: MenuItem }>> => {
+    const headers = getFormDataHeaders()
+    
     const response = await fetch(`${BASE_URL}/api/v1/menu/${id}/unpublish`, {
       method: 'PATCH',
       credentials: 'include',
+      headers,
     })
 
     return handleApiResponse(response)
@@ -247,9 +287,12 @@ export const menuApi = {
 
   // Toggle publish status of a menu item (admin only)
   togglePublishMenuItem: async (id: string): Promise<ApiResponse<{ menuItem: MenuItem }>> => {
+    const headers = getFormDataHeaders()
+    
     const response = await fetch(`${BASE_URL}/api/v1/menu/${id}/toggle-publish`, {
       method: 'PATCH',
       credentials: 'include',
+      headers,
     })
 
     return handleApiResponse(response)

@@ -12,6 +12,7 @@ import {
   ReviewsResponse,
 } from '@/lib/types/admin';
 import { getApiBaseUrl } from '@/lib/utils'
+import { getAuthHeaders } from './utils'
 
 const BASE_URL = `${getApiBaseUrl()}/api/v1/admin`;
 
@@ -60,14 +61,13 @@ export const adminApi = {
   getDashboardOverview: async (): Promise<DashboardResponse> => {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 15000); // 15 second timeout
+    const headers = getAuthHeaders()
     
     try {
       const response = await fetch(`${BASE_URL}/dashboard`, {
         method: 'GET',
         credentials: 'include',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers,
         signal: controller.signal,
       });
       
@@ -84,12 +84,12 @@ export const adminApi = {
 
   // Complete Analytics
   getAnalytics: async (): Promise<AnalyticsResponse> => {
+    const headers = getAuthHeaders()
+    
     const response = await fetch(`${BASE_URL}/analytics`, {
       method: 'GET',
       credentials: 'include',
-      headers: {
-        'Content-Type': 'application/json',
-      },
+      headers,
     });
 
     return handleApiResponse<AnalyticsResponse>(response);
@@ -97,12 +97,12 @@ export const adminApi = {
 
   // Monthly Sales Data
   getMonthlySales: async (): Promise<MonthlySalesResponse> => {
+    const headers = getAuthHeaders()
+    
     const response = await fetch(`${BASE_URL}/analytics/monthly-sales`, {
       method: 'GET',
       credentials: 'include',
-      headers: {
-        'Content-Type': 'application/json',
-      },
+      headers,
     });
 
     return handleApiResponse<MonthlySalesResponse>(response);
@@ -110,12 +110,12 @@ export const adminApi = {
 
   // Top Performing Menu Items
   getTopMenuItems: async (): Promise<TopMenuItemsResponse> => {
+    const headers = getAuthHeaders()
+    
     const response = await fetch(`${BASE_URL}/analytics/top-menu-items`, {
       method: 'GET',
       credentials: 'include',
-      headers: {
-        'Content-Type': 'application/json',
-      },
+      headers,
     });
 
     return handleApiResponse<TopMenuItemsResponse>(response);
@@ -123,12 +123,12 @@ export const adminApi = {
 
   // Sales by Category
   getSalesByCategory: async (): Promise<SalesByCategoryResponse> => {
+    const headers = getAuthHeaders()
+    
     const response = await fetch(`${BASE_URL}/analytics/sales-by-category`, {
       method: 'GET',
       credentials: 'include',
-      headers: {
-        'Content-Type': 'application/json',
-      },
+      headers,
     });
 
     return handleApiResponse<SalesByCategoryResponse>(response);
@@ -136,12 +136,12 @@ export const adminApi = {
 
   // Customer Demographics
   getCustomerDemographics: async (): Promise<CustomerDemographicsResponse> => {
+    const headers = getAuthHeaders()
+    
     const response = await fetch(`${BASE_URL}/analytics/customer-demographics`, {
       method: 'GET',
       credentials: 'include',
-      headers: {
-        'Content-Type': 'application/json',
-      },
+      headers,
     });
 
     return handleApiResponse<CustomerDemographicsResponse>(response);
@@ -149,12 +149,12 @@ export const adminApi = {
 
   // Inventory Status
   getInventoryStatus: async (): Promise<InventoryStatusResponse> => {
+    const headers = getAuthHeaders()
+    
     const response = await fetch(`${BASE_URL}/analytics/inventory-status`, {
       method: 'GET',
       credentials: 'include',
-      headers: {
-        'Content-Type': 'application/json',
-      },
+      headers,
     });
 
     return handleApiResponse<InventoryStatusResponse>(response);
@@ -171,24 +171,24 @@ export const adminApi = {
       params.append('search', search);
     }
 
+    const headers = getAuthHeaders()
+
     const response = await fetch(`${BASE_URL}/users?${params}`, {
       method: 'GET',
       credentials: 'include',
-      headers: {
-        'Content-Type': 'application/json',
-      },
+      headers,
     });
 
     return handleApiResponse<UsersResponse>(response);
   },
 
   updateUserRole: async (userId: string, roleData: UpdateUserRoleRequest): Promise<UpdateUserRoleResponse> => {
+    const headers = getAuthHeaders()
+    
     const response = await fetch(`${BASE_URL}/users/${userId}/role`, {
       method: 'PATCH',
       credentials: 'include',
-      headers: {
-        'Content-Type': 'application/json',
-      },
+      headers,
       body: JSON.stringify(roleData),
     });
 
@@ -206,12 +206,12 @@ export const adminApi = {
       params.append('status', status);
     }
 
+    const headers = getAuthHeaders()
+
     const response = await fetch(`${BASE_URL}/reviews?${params}`, {
       method: 'GET',
       credentials: 'include',
-      headers: {
-        'Content-Type': 'application/json',
-      },
+      headers,
     });
 
     return handleApiResponse<ReviewsResponse>(response);

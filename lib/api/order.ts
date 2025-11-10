@@ -7,6 +7,7 @@ import {
   ApiResponse,
 } from '@/lib/types/order'
 import { getApiBaseUrl } from '@/lib/utils'
+import { getAuthHeaders } from './utils'
 
 const BASE_URL = getApiBaseUrl()
 
@@ -42,12 +43,12 @@ const handleApiResponse = async (response: Response) => {
 export const orderApi = {
   // Create a new order (supports both authenticated and unauthenticated users)
   createOrder: async (orderData: CreateOrderRequest): Promise<ApiResponse<CreateOrderResponse>> => {
+    const headers = getAuthHeaders()
+    
     const response = await fetch(`${BASE_URL}/api/v1/orders`, {
       method: 'POST', 
-      headers: {  
-        'Content-Type': 'application/json',
-      },
-      credentials: 'include', // Include cookies for authentication if available
+      headers,
+      credentials: 'include', // Include cookies for desktop browsers
       body: JSON.stringify(orderData),
     })
     
@@ -56,12 +57,12 @@ export const orderApi = {
 
   // Get all orders (admin only)
   getAllOrders: async (): Promise<ApiResponse<GetOrdersResponse>> => {
+    const headers = getAuthHeaders()
+    
     const response = await fetch(`${BASE_URL}/api/v1/orders`, {
       method: 'GET',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      credentials: 'include', // Include cookies for authentication
+      headers,
+      credentials: 'include', // Include cookies for desktop browsers
     })
     
     return handleApiResponse(response)
@@ -69,12 +70,12 @@ export const orderApi = {
 
   // Get all orders for the logged-in user
   getMyOrders: async (): Promise<ApiResponse<GetOrdersResponse>> => {
+    const headers = getAuthHeaders()
+    
     const response = await fetch(`${BASE_URL}/api/v1/orders/my-orders`, {
       method: 'GET',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      credentials: 'include', // Include cookies for authentication
+      headers,
+      credentials: 'include', // Include cookies for desktop browsers
     })
     
     return handleApiResponse(response)
@@ -82,12 +83,12 @@ export const orderApi = {
 
   // Get a single order by ID
   getOrderById: async (orderId: string): Promise<ApiResponse<{ order: Order }>> => {
+    const headers = getAuthHeaders()
+    
     const response = await fetch(`${BASE_URL}/api/v1/orders/${orderId}`, {
       method: 'GET',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      credentials: 'include', // Include cookies for authentication
+      headers,
+      credentials: 'include', // Include cookies for desktop browsers
     })
     
     return handleApiResponse(response)
@@ -95,12 +96,12 @@ export const orderApi = {
 
   // Cancel an order
   cancelOrder: async (orderId: string): Promise<ApiResponse<{ order: Order }>> => {
+    const headers = getAuthHeaders()
+    
     const response = await fetch(`${BASE_URL}/api/v1/orders/${orderId}/cancel`, {
       method: 'PATCH',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      credentials: 'include', // Include cookies for authentication
+      headers,
+      credentials: 'include', // Include cookies for desktop browsers
     })
     
     return handleApiResponse(response)
@@ -111,12 +112,12 @@ export const orderApi = {
     orderId: string, 
     statusData: UpdateOrderStatusRequest
   ): Promise<ApiResponse<{ order: Order }>> => {
+    const headers = getAuthHeaders()
+    
     const response = await fetch(`${BASE_URL}/api/v1/orders/${orderId}/status`, {
       method: 'PATCH',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      credentials: 'include', // Include cookies for authentication
+      headers,
+      credentials: 'include', // Include cookies for desktop browsers
       body: JSON.stringify(statusData),
     })
     

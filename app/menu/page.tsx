@@ -42,20 +42,12 @@ export default function MenuPage() {
           menuApi.getFeaturedMenuItems() 
         ])
 
-        console.log('Full Menu Response:', JSON.stringify(menuResponse, null, 2))
-        console.log('Featured Response:', featuredResponse)
-
         if (menuResponse.status === "success" && menuResponse.data) {
-          console.log('menuResponse.data:', menuResponse.data)
-          console.log('menuResponse.data.data:', menuResponse.data.data)
-           
           const items = Array.isArray(menuResponse.data.data) 
             ? menuResponse.data.data 
             : menuResponse.data.data?.menuItems || []
-          console.log('Extracted menu items:', items)
           setMenuItems(items)
         } else {
-          console.log('No menu items found in response')
           setMenuItems([])
         }
 
@@ -63,10 +55,8 @@ export default function MenuPage() {
           const items = Array.isArray(featuredResponse.data.data) 
             ? featuredResponse.data.data 
             : featuredResponse.data.data.menuItems || []
-          console.log('Featured items array:', items)
           setFeaturedItems(items)
         } else {
-          console.log('No featured items found in response')
           setFeaturedItems([])
         }
       } catch (err) {

@@ -38,51 +38,37 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
   const refreshUser = async () => {
     try {
-      console.log('AuthProvider: Starting refreshUser')
-      
       // Check if user was explicitly logged out
       if (typeof window !== 'undefined') {
         const wasLoggedOut = localStorage.getItem('wasLoggedOut')
         if (wasLoggedOut === 'true') {
-          console.log('AuthProvider: User was logged out, skipping refresh')
           localStorage.removeItem('wasLoggedOut')
           setUser(null)
           return
         }
       }
       
-      // Check for cookies (cookie-based authentication only)
-      const hasCookies = typeof window !== 'undefined' && document.cookie.length > 0
-      
-      console.log('AuthProvider: Cookies found:', hasCookies)
-      console.log('AuthProvider: Cookie content:', typeof window !== 'undefined' ? document.cookie : 'N/A')
-      
-      // Always try to fetch user data - let the backend handle authentication via cookies
-      console.log('AuthProvider: Calling fetchMe with credentials')
+      // Fetch user data - backend will authenticate via cookies or Authorization header
+      // The token is automatically included in the request via getAuthHeaders()
       try {
         const response = await authApi.fetchMe()
-        console.log('AuthProvider: fetchMe response:', response)
         
         if (response.success && response.data) {
-          console.log('AuthProvider: Setting user from response:', response.data.user)
           setUser(response.data.user)
         } else {
-          console.log('AuthProvider: Invalid response, clearing user')
           setUser(null)
         }
       } catch (apiError) {
         console.error('AuthProvider: API call failed:', apiError)
-        // Check if it's a network error or invalid token
+        // If unauthorized, clear user state
         if (apiError instanceof Error) {
           if (apiError.message.includes('401') || apiError.message.includes('Unauthorized')) {
-            console.log('AuthProvider: Token expired or invalid, clearing user')
             setUser(null)
           } else {
-            console.log('AuthProvider: Network or server error, clearing user')
+            // For other errors, still clear user to be safe
             setUser(null)
           }
         } else {
-          console.log('AuthProvider: Unknown error, clearing user')
           setUser(null)
         }
       }
@@ -94,7 +80,6 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
   useEffect(() => {
     const initializeAuth = async () => {
-      console.log('AuthProvider: Initializing authentication')
       setIsLoading(true)
       
       try {
@@ -104,40 +89,37 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       } finally {
         setIsLoading(false)
         setIsInitialized(true)
-        console.log('AuthProvider: Initialization complete')
       }
     }
 
     // Only initialize once
     if (!isInitialized) {
-      console.log('AuthProvider: Starting initialization (not initialized yet)')
       initializeAuth()
-    } else {
-      console.log('AuthProvider: Already initialized, skipping initialization')
     }
 
     // Listen for storage changes (e.g., token updated in another tab)
     const handleStorageChange = (e: StorageEvent) => {
+      // If token is updated in another tab, refresh user data
       if (e.key === 'authToken') {
-        console.log('AuthProvider: Token changed in storage, refreshing user')
         refreshUser()
       }
     }
 
-    window.addEventListener('storage', handleStorageChange)
-
-    return () => {
-      window.removeEventListener('storage', handleStorageChange)
+    if (typeof window !== 'undefined') {
+      window.addEventListener('storage', handleStorageChange)
+      
+      return () => {
+        window.removeEventListener('storage', handleStorageChange)
+      }
     }
   }, [isInitialized])
 
   const login = async (email: string, password: string) => {
     try {
-      console.log('Auth context: Starting login process')
       const response = await authApi.login({ email, password })
-      console.log('Auth context: Login response:', response)
       if (response.success && response.data) {
-        console.log('Auth context: Setting user:', response.data.user)
+        // Token is automatically stored in authApi.login()
+        // Update user state
         setUser(response.data.user)
       } else {
         throw new Error(response.message || 'Login failed')
@@ -161,9 +143,8 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
   const logout = async () => {
     try {
-      console.log('AuthProvider: Starting logout process')
       await authApi.logout()
-      console.log('AuthProvider: Logout API call successful')
+      // Token is automatically cleared in authApi.logout()
     } catch (error) {
       console.error('Logout error:', error)
       // Even if API call fails, we should still clear local state
@@ -172,21 +153,14 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       setUser(null)
       setShowLogoutConfirm(false)
       
-      // Clear any stored tokens/cookies
+      // Clear any stored data
       if (typeof window !== 'undefined') {
         // Set flag to prevent re-authentication
         localStorage.setItem('wasLoggedOut', 'true')
         
-        // Clear any localStorage items
-        localStorage.removeItem('authToken')
+        // Clear any localStorage items (token is already cleared by authApi.logout())
         localStorage.removeItem('user')
-        
-        // Clear cookies by setting them to expire
-        document.cookie = 'token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;'
-        document.cookie = 'refreshToken=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;'
       }
-      
-      console.log('AuthProvider: Logout complete, user cleared')
       
       // Redirect to home page after logout
       if (typeof window !== 'undefined') {
@@ -223,8 +197,6 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     updateUser,
     refreshUser,
   }
-
-  console.log('AuthProvider - user:', user, 'isAuthenticated:', !!user)
 
   return (
     <AuthContext.Provider value={value}>

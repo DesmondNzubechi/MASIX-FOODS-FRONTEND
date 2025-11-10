@@ -18,15 +18,11 @@ export default function MenuDetailPage({ params }: { params: Promise<{ id: strin
         setError(null)
         
         const resolvedParams = await params
-        console.log('Menu Detail: Fetching menu item with ID:', resolvedParams.id)
         const response = await menuApi.getMenuItemById(resolvedParams.id)
-        console.log('Menu Detail: API Response:', response)
         
         if (response?.status === "success" && response?.data?.data) {
-          console.log('Menu Detail: Setting menu item:', response.data.data)
           setItem(response.data.data)
         } else {
-          console.log('Menu Detail: Menu item not found or invalid response')
           setError('Menu item not found')
         }
       } catch (err) {

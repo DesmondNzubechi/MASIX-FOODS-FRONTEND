@@ -22,8 +22,6 @@ export function Header() {
   const menuRef = useRef<HTMLDivElement>(null)
   const mobileMenuRef = useRef<HTMLDivElement>(null)
 
-  console.log('Header render - isAuthenticated:', isAuthenticated, 'user:', user)
-
   // Close menu when clicking outside
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {

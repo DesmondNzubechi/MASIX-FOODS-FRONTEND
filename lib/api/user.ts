@@ -6,6 +6,7 @@ import {
   ApiResponse,
   DeliveryAddress,
 } from '@/lib/types/user'
+import { getAuthHeaders } from './utils'
 
 const BASE_URL = getApiBaseUrl()
 
@@ -41,12 +42,12 @@ const handleApiResponse = async (response: Response) => {
 export const userApi = {
   // Get user's delivery addresses
   getDeliveryAddresses: async (): Promise<DeliveryAddressesResponse> => {
+    const headers = getAuthHeaders()
+    
     const response = await fetch(`${BASE_URL}/api/v1/user/delivery-addresses`, {
       method: 'GET',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      credentials: 'include', // Include cookies for authentication
+      headers,
+      credentials: 'include', // Include cookies for desktop browsers
     })
     
     return handleApiResponse(response)
@@ -56,12 +57,12 @@ export const userApi = {
   addDeliveryAddress: async (
     addressData: CreateDeliveryAddressRequest
   ): Promise<ApiResponse<{ address: DeliveryAddress }>> => {
+    const headers = getAuthHeaders()
+    
     const response = await fetch(`${BASE_URL}/api/v1/user/delivery-addresses`, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      credentials: 'include', // Include cookies for authentication
+      headers,
+      credentials: 'include', // Include cookies for desktop browsers
       body: JSON.stringify(addressData),
     })
     
@@ -73,12 +74,12 @@ export const userApi = {
     addressId: string,
     addressData: UpdateDeliveryAddressRequest
   ): Promise<ApiResponse<{ address: DeliveryAddress }>> => {
+    const headers = getAuthHeaders()
+    
     const response = await fetch(`${BASE_URL}/api/v1/user/delivery-addresses/${addressId}`, {
       method: 'PATCH',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      credentials: 'include', // Include cookies for authentication
+      headers,
+      credentials: 'include', // Include cookies for desktop browsers
       body: JSON.stringify(addressData),
     })
     
@@ -89,12 +90,12 @@ export const userApi = {
   deleteDeliveryAddress: async (
     addressId: string
   ): Promise<ApiResponse> => {
+    const headers = getAuthHeaders()
+    
     const response = await fetch(`${BASE_URL}/api/v1/user/delivery-addresses/${addressId}`, {
       method: 'DELETE',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      credentials: 'include', // Include cookies for authentication
+      headers,
+      credentials: 'include', // Include cookies for desktop browsers
     })
     
     return handleApiResponse(response)

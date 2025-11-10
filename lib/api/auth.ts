@@ -11,30 +11,14 @@ import {
   ApiResponse,
 } from '@/lib/types/auth'
 import { getApiBaseUrl } from '@/lib/utils'
+import { setToken, clearToken, hasToken } from '@/lib/token-storage'
+import { getAuthHeaders } from './utils'
 
 const BASE_URL = getApiBaseUrl()
 
-// Helper function to get auth token from localStorage (fallback)
-const getAuthToken = (): string | null => {
-  if (typeof window !== 'undefined') {
-    return localStorage.getItem('authToken')
-  }
-  return null
-}
-
-// Helper function to check if user is authenticated (by checking if we have cookies)
+// Legacy function for backward compatibility - now uses token storage
 const isAuthenticated = (): boolean => {
-  if (typeof window !== 'undefined') {
-    // Check if we have any cookies that might indicate authentication
-    // This is a basic check - the server will validate the actual JWT
-    return document.cookie.length > 0 && (
-      document.cookie.includes('token') || 
-      document.cookie.includes('jwt') || 
-      document.cookie.includes('auth') ||
-      document.cookie.includes('session')
-    )
-  }
-  return false
+  return hasToken()
 }
 
 // Helper function to handle API responses
@@ -74,11 +58,18 @@ export const authApi = {
       headers: {
         'Content-Type': 'application/json',
       },
-      credentials: 'include', // Include cookies in the request
+      credentials: 'include', // Include cookies for desktop browsers
       body: JSON.stringify(userData),
     })
     
-    return handleApiResponse(response)
+    const data = await handleApiResponse(response)
+    
+    // Store token from response if provided (some backends return token on registration)
+    if (data.success && data.data?.token) {
+      setToken(data.data.token)
+    }
+    
+    return data
   },
 
   // Login user
@@ -88,55 +79,48 @@ export const authApi = {
       headers: {
         'Content-Type': 'application/json',
       },
-      credentials: 'include', // Important: Include cookies in the request
+      credentials: 'include', // Include cookies for desktop browsers
       body: JSON.stringify(credentials),
     })
     
     const data = await handleApiResponse(response)
     
-    // No localStorage handling - authentication is purely cookie-based
+    // Store token from response for mobile/iOS browsers (dual authentication)
+    if (data.success && data.data?.token) {
+      setToken(data.data.token)
+    }
+    
     return data
   },
 
   // Fetch current user details
   fetchMe: async (): Promise<ApiResponse<{ user: User }>> => {
-    console.log('API: fetchMe called')
+    const headers = getAuthHeaders()
     
-    // Check if we have cookies (cookie-based authentication only)
-    const hasCookies = typeof window !== 'undefined' && document.cookie.length > 0
-    
-    console.log('API: Has cookies:', hasCookies)
-    console.log('API: Cookie content:', typeof window !== 'undefined' ? document.cookie : 'N/A')
-    
-    // Prepare headers
-    const headers: Record<string, string> = {
-      'Content-Type': 'application/json',
-    }
-
-    console.log('API: Making request to fetchMe endpoint with credentials')
     const response = await fetch(`${BASE_URL}/api/v1/auth/fetchMe`, {
       method: 'GET',
       headers,
-      credentials: 'include', // Important: Include cookies in the request
+      credentials: 'include', // Include cookies for desktop browsers
     })
     
-    console.log('API: fetchMe response status:', response.status)
     const result = await handleApiResponse(response)
-    console.log('API: fetchMe result:', result)
+    
+    // If response includes a new token (e.g., after refresh), update it
+    if (result.success && result.data?.token) {
+      setToken(result.data.token)
+    }
     
     return result
   },
 
   // Update user profile
   updateMe: async (userData: UpdateProfileRequest): Promise<ApiResponse<{ user: User }>> => {
-    const headers: Record<string, string> = {
-      'Content-Type': 'application/json',
-    }
+    const headers = getAuthHeaders()
 
     const response = await fetch(`${BASE_URL}/api/v1/auth/updateMe`, {
       method: 'PATCH',
       headers,
-      credentials: 'include', // Include cookies in the request
+      credentials: 'include', // Include cookies for desktop browsers
       body: JSON.stringify(userData),
     })
     
@@ -145,14 +129,12 @@ export const authApi = {
 
   // Change password
   changePassword: async (passwordData: ChangePasswordRequest): Promise<ApiResponse> => {
-    const headers: Record<string, string> = {
-      'Content-Type': 'application/json',
-    }
+    const headers = getAuthHeaders()
 
     const response = await fetch(`${BASE_URL}/api/v1/auth/changePassword`, {
       method: 'PATCH',
       headers,
-      credentials: 'include', // Include cookies in the request
+      credentials: 'include', // Include cookies for desktop browsers
       body: JSON.stringify(passwordData),
     })
     
@@ -213,29 +195,28 @@ export const authApi = {
 
   // Logout user
   logout: async (): Promise<ApiResponse> => {
-    const headers: Record<string, string> = {
-      'Content-Type': 'application/json',
-    }
+    const headers = getAuthHeaders()
 
     const response = await fetch(`${BASE_URL}/api/v1/auth/logout`, {
       method: 'POST',
       headers,
-      credentials: 'include', // Include cookies in the request
+      credentials: 'include', // Include cookies for desktop browsers
     })
+    
+    // Clear token after logout
+    clearToken()
     
     return handleApiResponse(response)
   },
 
   // Make user admin
   makeUserAdmin: async (userId: string): Promise<ApiResponse> => {
-    const headers: Record<string, string> = {
-      'Content-Type': 'application/json',
-    }
+    const headers = getAuthHeaders()
 
     const response = await fetch(`${BASE_URL}/api/v1/auth/makeUserAdmin/${userId}`, {
       method: 'PATCH',
       headers,
-      credentials: 'include', // Include cookies in the request
+      credentials: 'include', // Include cookies for desktop browsers
     })
     
     return handleApiResponse(response)
@@ -248,29 +229,31 @@ export const authApi = {
 
   // Link Google account
   linkGoogleAccount: async (): Promise<ApiResponse> => {
-    const headers: Record<string, string> = {
-      'Content-Type': 'application/json',
-    }
+    const headers = getAuthHeaders()
 
     const response = await fetch(`${BASE_URL}/api/v1/auth/link-google`, {
       method: 'POST',
       headers,
-      credentials: 'include', // Include cookies in the request
+      credentials: 'include', // Include cookies for desktop browsers
     })
     
-    return handleApiResponse(response)
+    // Update token if response includes one
+    const data = await handleApiResponse(response)
+    if (data.success && data.data?.token) {
+      setToken(data.data.token)
+    }
+    
+    return data
   },
 
   // Unlink Google account
   unlinkGoogleAccount: async (): Promise<ApiResponse> => {
-    const headers: Record<string, string> = {
-      'Content-Type': 'application/json',
-    }
+    const headers = getAuthHeaders()
 
     const response = await fetch(`${BASE_URL}/api/v1/auth/unlink-google`, {
       method: 'POST',
       headers,
-      credentials: 'include', // Include cookies in the request
+      credentials: 'include', // Include cookies for desktop browsers
     })
     
     return handleApiResponse(response)
@@ -280,7 +263,5 @@ export const authApi = {
 // Helper function to check if user is authenticated (exported)
 export { isAuthenticated as checkIsAuthenticated }
 
-// Helper function to get auth token
-export const getToken = (): string | null => {
-  return getAuthToken()
-}
+// Export token management functions
+export { getToken, setToken, clearToken, hasToken } from '@/lib/token-storage'

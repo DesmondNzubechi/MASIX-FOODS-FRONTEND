@@ -163,7 +163,6 @@ export default function AdminReports() {
 
   const handleExportReport = (type: string) => {
     // This would typically generate and download a PDF or CSV report
-    console.log(`Exporting ${type} report...`)
     // Implementation would depend on your backend's export functionality
   }
 

@@ -6,6 +6,7 @@ import {
   BulkEmailResponse,
 } from '@/lib/types/newsletter';
 import { getApiBaseUrl } from '@/lib/utils'
+import { getAuthHeaders } from './utils'
 
 const BASE_URL = `${getApiBaseUrl()}/api/v1/newsletter`;
 
@@ -55,12 +56,12 @@ export const newsletterApi = {
       params.append('tags', tags);
     }
 
+    const headers = getAuthHeaders()
+
     const response = await fetch(`${BASE_URL}/subscribers?${params}`, {
       method: 'GET',
       credentials: 'include',
-      headers: {
-        'Content-Type': 'application/json',
-      },
+      headers,
     });
 
     return handleApiResponse<NewsletterSubscribersResponse>(response);
@@ -68,12 +69,12 @@ export const newsletterApi = {
 
   // Send Bulk Email (Admin Only)
   sendBulkEmail: async (emailData: BulkEmailRequest): Promise<BulkEmailResponse> => {
+    const headers = getAuthHeaders()
+    
     const response = await fetch(`${BASE_URL}/bulk-email`, {
       method: 'POST',
       credentials: 'include',
-      headers: {
-        'Content-Type': 'application/json',
-      },
+      headers,
       body: JSON.stringify(emailData),
     });
 

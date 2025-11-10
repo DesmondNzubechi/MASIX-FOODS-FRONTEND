@@ -263,8 +263,6 @@ export default function MenuManagement() {
             // No need to send keepExistingImages or imagesToRemove
           }
           
-          console.log('Submitting update with data:', updateData)
-          
           const response = await menuApi.updateMenuItem(item._id, updateData)
           
           if (response.status === "success") {

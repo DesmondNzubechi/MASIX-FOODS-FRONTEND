@@ -5,17 +5,19 @@ import { useRouter, useSearchParams } from "next/navigation"
 import { motion } from "framer-motion"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Loader2 } from "lucide-react"
+import { authApi } from "@/lib/api/auth"
+import { useAuth } from "@/lib/auth-context"
 
 function GoogleCallbackForm() {
   const router = useRouter()
   const searchParams = useSearchParams()
+  const { refreshUser } = useAuth()
   const [status, setStatus] = useState<"loading" | "success" | "error">("loading")
   const [message, setMessage] = useState("")
 
   useEffect(() => {
     const handleGoogleCallback = async () => {
       try {
-        const code = searchParams.get("code")
         const error = searchParams.get("error")
 
         if (error) {
@@ -27,18 +29,32 @@ function GoogleCallbackForm() {
           return
         }
 
-        if (code) {
-          // In a real implementation, you would send the code to your backend
-          // For now, we'll simulate a successful authentication
-          setStatus("success")
-          setMessage("Google authentication successful! Redirecting to dashboard...")
+        // After Google OAuth redirect, backend sets cookies automatically
+        // We need to fetch user data which will also store the token if returned
+        try {
+          const response = await authApi.fetchMe()
           
-          setTimeout(() => {
-            router.push("/dashboard")
-          }, 2000)
-        } else {
+          if (response.success && response.data?.user) {
+            setStatus("success")
+            setMessage("Google authentication successful! Redirecting to dashboard...")
+            
+            // Refresh user state in context
+            await refreshUser()
+            
+            setTimeout(() => {
+              router.push("/dashboard")
+            }, 2000)
+          } else {
+            setStatus("error")
+            setMessage("Failed to retrieve user information after authentication.")
+            setTimeout(() => {
+              router.push("/auth/login")
+            }, 3000)
+          }
+        } catch (fetchError) {
+          console.error("Failed to fetch user after Google auth:", fetchError)
           setStatus("error")
-          setMessage("No authorization code received from Google.")
+          setMessage("Authentication completed but failed to retrieve user information.")
           setTimeout(() => {
             router.push("/auth/login")
           }, 3000)
@@ -54,7 +70,7 @@ function GoogleCallbackForm() {
     }
 
     handleGoogleCallback()
-  }, [router, searchParams])
+  }, [router, searchParams, refreshUser])
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-secondary/30 px-4 py-12">
