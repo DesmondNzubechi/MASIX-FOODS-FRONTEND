@@ -21,8 +21,8 @@ const handleApiResponse = async (response: Response) => {
   }
   
   // Check for HTTP errors first
-  if (!response.status) {
-    const errorMessage = data.error || data.error?.message || 'An error occurred'
+  if (!response.ok) {
+    const errorMessage = data.message || data.error?.message || 'An error occurred'
     throw new Error(errorMessage)
   }
   

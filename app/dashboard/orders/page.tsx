@@ -14,7 +14,9 @@ import { OrderListSkeleton } from "@/components/ui/skeletons"
 
 // Helper function to categorize orders
 const categorizeOrders = (orders: Order[]) => {
-  const currentStatuses = ['pending', 'confirmed', 'preparing', 'ready']
+  // Current orders include pending payment, pending, confirmed, preparing, and ready
+  const currentStatuses = ['pending_payment', 'pending', 'confirmed', 'preparing', 'ready']
+  // Past orders include delivered, picked_up, and cancelled
   const pastStatuses = ['delivered', 'picked_up', 'cancelled']
   
   return {
@@ -77,6 +79,12 @@ function OrderCard({ order, isPast = false, onCancelOrder }: {
           icon: CheckCircle, 
           text: status === 'delivered' ? 'Delivered' : 'Picked Up' 
         }
+      case 'pending_payment':
+        return { 
+          color: "bg-yellow-100 text-yellow-700", 
+          icon: Clock, 
+          text: 'Pending Payment' 
+        }
       case 'pending':
         return { 
           color: "bg-yellow-100 text-yellow-700", 
@@ -111,7 +119,7 @@ function OrderCard({ order, isPast = false, onCancelOrder }: {
         return { 
           color: "bg-gray-100 text-gray-700", 
           icon: Clock, 
-          text: status 
+          text: status.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase()) 
         }
     }
   }
@@ -246,7 +254,7 @@ function OrderCard({ order, isPast = false, onCancelOrder }: {
                 </>
               )}
             </Button>
-            {!isPast && order.status === 'pending' && (
+            {!isPast && (order.status === 'pending' || order.status === 'pending_payment') && (
               <Button 
                 variant="outline" 
                 size="sm" 
@@ -295,10 +303,22 @@ export default function OrdersPage() {
       setLoading(true)
       setError(null)
       const response = await orderApi.getMyOrders()
-      if (response.data?.orders) {
+      
+      // Handle response structure: response.data.orders
+      if (response && response.data && response.data.orders) {
         setOrders(response.data.orders)
+      } else if (response && response.data && Array.isArray(response.data)) {
+        // Fallback: in case orders are directly in data array
+        setOrders(response.data)
+      } else if (response && Array.isArray(response.orders)) {
+        // Fallback: in case orders are at root level
+        setOrders(response.orders)
+      } else {
+        // No orders found
+        setOrders([])
       }
     } catch (err) {
+      console.error('Error fetching orders:', err)
       const errorMessage = err instanceof Error ? err.message : 'Failed to fetch orders'
       setError(errorMessage)
       toast({
@@ -306,6 +326,7 @@ export default function OrdersPage() {
         description: errorMessage,
         variant: "destructive",
       })
+      setOrders([])
     } finally {
       setLoading(false)
     }

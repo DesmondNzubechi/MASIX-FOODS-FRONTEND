@@ -57,26 +57,26 @@ export interface CreateOrderRequest {
 
 export interface Order {
   _id: string
-  user: {
+  user?: {
     _id: string
     fullName: string
     email: string
-    phoneNumber: string
+    phoneNumber?: string
     role: string
     profileImage?: string | null
-    emailVerified: boolean
-    isEmailVerified: boolean
-    deliveryAddresses: any[]
+    emailVerified?: boolean
+    isEmailVerified?: boolean
+    deliveryAddresses?: any[]
     createdAt: string
     updatedAt: string
-    __v: number
+    __v?: number
     emailVerificationCode?: string | null
     emailVerificationCodeExpires?: string | null
   }
   items: OrderItem[]
   totalAmount: number
-  status: 'pending' | 'confirmed' | 'preparing' | 'ready' | 'delivered' | 'picked_up' | 'cancelled'
-  paymentStatus: 'pending' | 'completed' | 'failed' | 'refunded'
+  status: 'pending_payment' | 'pending' | 'confirmed' | 'preparing' | 'ready' | 'delivered' | 'picked_up' | 'cancelled'
+  paymentStatus?: 'pending' | 'completed' | 'failed' | 'refunded'
   orderType: 'delivery' | 'pickup'
   deliveryAddress?: DeliveryAddress
   customerInfo?: CustomerInfo // For guest orders
@@ -85,7 +85,7 @@ export interface Order {
   paymentReference?: string
   createdAt: string
   updatedAt: string
-  __v: number
+  __v?: number
 } 
 
 export interface PaymentInfo {
@@ -104,7 +104,7 @@ export interface GetOrdersResponse {
 }
 
 export interface UpdateOrderStatusRequest {
-  status: 'pending' | 'confirmed' | 'preparing' | 'ready' | 'delivered' | 'picked_up' | 'cancelled'
+  status: 'pending_payment' | 'pending' | 'confirmed' | 'preparing' | 'ready' | 'delivered' | 'picked_up' | 'cancelled'
 }
 
 export interface ApiResponse<T = any> {
