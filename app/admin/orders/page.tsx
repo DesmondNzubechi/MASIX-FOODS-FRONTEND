@@ -254,10 +254,10 @@ export default function OrdersManagement() {
                       </div>
                       <p className="text-sm text-muted-foreground mt-1">{customerInfo.name}</p>
                       <div className="flex items-center gap-2 mt-1">
-                        {order.items[0]?.menuItem.images && order.items[0].menuItem.images.length > 0 && (
+                        {order.items[0]?.menuItem?.images && order.items[0]?.menuItem?.images?.length > 0 && (
                           <img
-                            src={order.items[0].menuItem.images[0]}
-                            alt={order.items[0].name}
+                            src={order?.items[0]?.menuItem?.images[0]}
+                            alt={order?.items[0]?.name}
                             className="w-6 h-6 rounded object-cover flex-shrink-0"
                           />
                         )}
@@ -317,10 +317,10 @@ export default function OrdersManagement() {
                                   key={idx}
                                   className="flex items-center gap-3 p-3 bg-secondary rounded-lg"
                                 >
-                                  {item.menuItem.images && item.menuItem.images.length > 0 && (
+                                  {item?.menuItem?.images && item?.menuItem?.images?.length > 0 && (
                                     <img
-                                      src={item.menuItem.images[0]}
-                                      alt={item.name}
+                                      src={item?.menuItem?.images[0]}
+                                      alt={item?.name}
                                       className="w-12 h-12 rounded object-cover flex-shrink-0"
                                     />
                                   )}
