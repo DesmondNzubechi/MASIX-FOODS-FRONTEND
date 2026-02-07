@@ -172,16 +172,16 @@ export default function CartPage() {
                         <span className="text-muted-foreground">Items ({totalItems})</span>
                         <span className="font-semibold">₦{totalPrice.toLocaleString()}</span>
                       </div>
-                      <div className="flex items-center justify-between">
+                      {/* <div className="flex items-center justify-between">
                         <span className="text-muted-foreground">Delivery Fee</span>
                         <span className="font-semibold">₦500</span>
-                      </div>
+                      </div> */}
 
                       <Separator />
 
                       <div className="flex items-center justify-between text-lg">
                         <span className="font-semibold">Total</span>
-                        <span className="font-bold text-accent text-2xl">₦{(totalPrice + 500).toLocaleString()}</span>
+                        <span className="font-bold text-accent text-2xl">₦{(totalPrice).toLocaleString()}</span>
                       </div>
                     </div>
 

@@ -92,7 +92,7 @@ export default function DashboardLayout({
                 variant="outline"
                 size="icon"
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="fixed bottom-6 right-6 z-50 h-14 w-14 rounded-full shadow-lg"
+                className="fixed bottom-6 left-6 z-50 h-14 w-14 rounded-full shadow-lg"
               >
                 {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
               </Button>
