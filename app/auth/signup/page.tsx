@@ -86,7 +86,7 @@ function SignUpForm() {
                 <Input
                   id="fullName"
                   type="text"
-                  placeholder="Desmond Nzubechukwu"
+                  placeholder="Full name"
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   required
@@ -97,7 +97,7 @@ function SignUpForm() {
                 <Input
                   id="email"
                   type="email"
-                  placeholder="nzubestdesmond@gmail.com"
+                  placeholder="Email address"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
@@ -108,7 +108,7 @@ function SignUpForm() {
                 <Input
                   id="phoneNumber"
                   type="tel"
-                  placeholder="07084183611"
+                  placeholder="07081000000"
                   value={phoneNumber}
                   onChange={(e) => setPhoneNumber(e.target.value)}
                   required
