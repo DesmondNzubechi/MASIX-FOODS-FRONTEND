@@ -15,8 +15,8 @@ const poppins = Poppins({
 })
 
 export const metadata: Metadata = {
-  title: "Masix Foods - Premium Taste, Maximum Satisfaction",
-  description: "Order delicious meals with premium quality and maximum satisfaction",
+  title: "MASIX Foods - Premium Instant Nigerian Soup Mixes",
+  description: "Bring bold, authentic West African flavor to your kitchen. Shop premium Egusi, Bitter Leaf, and Banga instant soup mixes—ready in minutes with natural ingredients and no preservatives.",
   generator: "v0.app",
   icons: {
     icon: "/logo.png",

@@ -42,7 +42,7 @@ export default function FavoritesPage() {
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
         <h1 className="text-3xl font-bold text-foreground mb-2">My Favorites</h1>
         <p className="text-muted-foreground">
-          {favorites.length} saved meal{favorites.length !== 1 ? "s" : ""}
+          {favorites.length} saved product{favorites.length !== 1 ? "s" : ""}
         </p>
       </motion.div>
 
@@ -117,9 +117,9 @@ export default function FavoritesPage() {
             <CardContent className="p-12 text-center">
               <Heart className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
               <h3 className="text-lg font-semibold text-foreground mb-2">No favorites yet</h3>
-              <p className="text-muted-foreground mb-4">Start adding your favorite meals to see them here.</p>
+              <p className="text-muted-foreground mb-4">Start adding your favorite soup mixes to see them here.</p>
               <Link href="/menu">
-                <Button className="bg-primary hover:bg-primary/90">Browse Menu</Button>
+                <Button className="bg-primary hover:bg-primary/90">Shop Products</Button>
               </Link>
             </CardContent>
           </Card>

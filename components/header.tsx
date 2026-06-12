@@ -54,7 +54,7 @@ export function Header() {
               Home
             </Link>
             <Link href="/menu" className={cn("text-sm font-medium hover:text-accent transition-colors", pathname === "/menu" && "text-accent font-semibold")}>
-              Menu
+              Shop
             </Link>
             <Link href="/how-it-works" className={cn("text-sm font-medium hover:text-accent transition-colors", pathname === "/how-it-works" && "text-accent font-semibold")}>
               How It Works
@@ -175,7 +175,9 @@ export function Header() {
                 )}
               </Button>
             </Link>
-            <Button className="bg-accent hover:bg-accent/90 text-white">Order Now</Button>
+            <Link href="/menu">
+              <Button className="bg-accent hover:bg-accent/90 text-white">Shop Now</Button>
+            </Link>
           </div>
 
           {/* Mobile Menu Button */}
@@ -254,7 +256,7 @@ export function Header() {
                     className={cn("block px-4 py-3 text-sm font-medium rounded-lg transition-colors", pathname === "/menu" ? "bg-accent/20 text-accent font-semibold" : "hover:bg-accent/10")}
                     onClick={() => setShowMobileMenu(false)}
                   >
-                    Menu
+                    Shop
                   </Link>
                   <Link
                     href="/how-it-works"
@@ -359,9 +361,11 @@ export function Header() {
 
               {/* Mobile Order Button - Fixed at bottom */}
               <div className="p-4 border-t">
-                <Button className="w-full bg-accent hover:bg-accent/90 text-white text-lg py-3">
-                  Order Now
-                </Button>
+                <Link href="/menu" onClick={() => setShowMobileMenu(false)}>
+                  <Button className="w-full bg-accent hover:bg-accent/90 text-white text-lg py-3">
+                    Shop Now
+                  </Button>
+                </Link>
               </div>
             </div>
           </motion.div>

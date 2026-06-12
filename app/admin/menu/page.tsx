@@ -576,7 +576,7 @@ export default function MenuManagement() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold text-foreground">Menu Management</h1>
-          <p className="text-muted-foreground mt-1">Manage your restaurant menu items</p>
+          <p className="text-muted-foreground mt-1">Manage your product catalog</p>
         </div>
         <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
           <DialogTrigger asChild>
@@ -588,7 +588,7 @@ export default function MenuManagement() {
           <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle>Add New Menu Item</DialogTitle>
-              <DialogDescription>Fill in the details to add a new item to your menu</DialogDescription>
+              <DialogDescription>Fill in the details to add a new product to your catalog</DialogDescription>
             </DialogHeader>
             <MenuItemForm key="add" onClose={() => setIsAddDialogOpen(false)} />
           </DialogContent>

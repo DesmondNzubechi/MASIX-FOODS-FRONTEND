@@ -73,10 +73,11 @@ export default function MealsPage() {
         <div className="container mx-auto px-4">
           <div className="text-center">
             <h1 className="text-4xl md:text-5xl font-bold mb-4">
-              Wide Range of <span className="text-accent">Meals</span>
+              Premium <span className="text-accent">Soup Mixes</span>
             </h1>
             <p className="text-muted-foreground max-w-2xl mx-auto">
-              Explore our diverse menu of delicious meals prepared with fresh ingredients
+              Discover our range of authentic Nigerian instant soup mixes—easy to prepare at home with natural
+              ingredients and bold, traditional flavor
             </p>
           </div>
         </div>
@@ -110,7 +111,7 @@ export default function MealsPage() {
           {loading ? (
             <div className="flex justify-center items-center py-12">
               <Loader2 className="h-8 w-8 animate-spin" />
-              <span className="ml-2">Loading meals...</span>
+              <span className="ml-2">Loading products...</span>
             </div>
           ) : error ? (
             <div className="text-center py-12">
@@ -217,7 +218,7 @@ export default function MealsPage() {
 
           {!loading && !error && filteredMeals.length === 0 && (
             <div className="text-center py-12">
-              <p className="text-muted-foreground text-lg">No meals found in this category</p>
+              <p className="text-muted-foreground text-lg">No products found in this category</p>
             </div>
           )}
         </div>

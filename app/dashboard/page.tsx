@@ -37,7 +37,7 @@ const shortcuts = [
   },
   {
     title: "Favorites",
-    description: "Your saved meals",
+    description: "Your saved products",
     href: "/dashboard/favorites",
     icon: Heart,
     color: "text-chart-4",
@@ -93,7 +93,7 @@ export default function DashboardPage() {
       bgColor: "bg-primary/10",
     },
     {
-      title: "Favorite Meals",
+      title: "Favorite Products",
       value: totalFavorites.toString(),
       icon: Heart,
       color: "text-accent",
@@ -379,7 +379,7 @@ export default function DashboardPage() {
               <h3 className="text-lg font-semibold text-foreground mb-2">No orders yet</h3>
               <p className="text-muted-foreground mb-4">Your recent orders will appear here.</p>
               <Link href="/menu">
-                <Button className="bg-primary hover:bg-primary/90">Start Ordering</Button>
+                <Button className="bg-primary hover:bg-primary/90">Shop Now</Button>
               </Link>
             </CardContent>
           </Card>

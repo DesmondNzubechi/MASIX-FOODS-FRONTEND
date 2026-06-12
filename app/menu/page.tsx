@@ -120,9 +120,10 @@ export default function MenuPage() {
               transition={{ duration: 0.6 }}
               className="text-center max-w-3xl mx-auto"
             >
-              <h1 className="text-4xl md:text-5xl font-bold mb-4">Our Menu</h1>
+              <h1 className="text-4xl md:text-5xl font-bold mb-4">Our Products</h1>
               <p className="text-lg text-primary-foreground/90">
-                Explore our delicious selection of authentic meals prepared with love and premium ingredients
+                Shop premium instant Nigerian soup mixes—Egusi, Bitter Leaf, and Banga—crafted with natural ingredients
+                and no added preservatives
               </p>
             </motion.div>
           </div>
@@ -137,7 +138,7 @@ export default function MenuPage() {
               viewport={{ once: true }}
               transition={{ duration: 0.6 }}
             >
-              <h2 className="text-3xl font-bold mb-8 text-center">Featured Dishes</h2>
+              <h2 className="text-3xl font-bold mb-8 text-center">Featured Soup Mixes</h2>
               {loading ? (
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                   <MenuItemSkeleton />
@@ -238,7 +239,7 @@ export default function MenuPage() {
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
                   <Input
                     type="text"
-                    placeholder="Search meals..."
+                    placeholder="Search soup mixes..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     className="pl-10"
@@ -267,7 +268,7 @@ export default function MenuPage() {
               viewport={{ once: true }}
               transition={{ duration: 0.6 }}
             >
-              <h2 className="text-3xl font-bold mb-8 text-center">All Meals</h2>
+              <h2 className="text-3xl font-bold mb-8 text-center">All Products</h2>
               
               {loading ? (
                 <MenuGridSkeleton count={8} />
@@ -376,7 +377,7 @@ export default function MenuPage() {
                 </div>
               ) : (
                 <div className="text-center py-12">
-                  <p className="text-muted-foreground text-lg">No meals found matching your search.</p>
+                  <p className="text-muted-foreground text-lg">No products found matching your search.</p>
                 </div>
               )}
             </motion.div>

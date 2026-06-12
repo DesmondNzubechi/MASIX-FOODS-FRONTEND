@@ -124,7 +124,7 @@ export default function AdminAnalytics() {
       {/* Header */}
       <div>
         <h1 className="text-3xl font-bold text-foreground">Analytics Overview</h1>
-        <p className="text-muted-foreground mt-1">Detailed insights into your restaurant's performance</p>
+        <p className="text-muted-foreground mt-1">Detailed insights into your product sales and performance</p>
       </div>
 
       {/* Key Metrics */}

@@ -36,10 +36,10 @@ export default function CartPage() {
             </div>
             <h1 className="text-3xl font-bold mb-4">Your Cart is Empty</h1>
             <p className="text-muted-foreground mb-8">
-              Looks like you haven't added any items to your cart yet. Start exploring our delicious menu!
+              Looks like you haven't added any items to your cart yet. Start exploring our premium soup mixes!
             </p>
             <Link href="/menu">
-              <Button className="bg-accent hover:bg-accent/90">Browse Menu</Button>
+              <Button className="bg-accent hover:bg-accent/90">Shop Products</Button>
             </Link>
           </motion.div>
         </main>
@@ -208,7 +208,7 @@ export default function CartPage() {
                         <div className="w-8 h-8 bg-primary/10 rounded-full flex items-center justify-center flex-shrink-0">
                           <span className="text-primary">✓</span>
                         </div>
-                        <span>Fast delivery within 30 minutes</span>
+                        <span>Reliable shipping to your doorstep</span>
                       </div>
                       <div className="flex items-center gap-3 text-sm text-muted-foreground">
                         <div className="w-8 h-8 bg-primary/10 rounded-full flex items-center justify-center flex-shrink-0">

@@ -77,7 +77,7 @@ function SignUpForm() {
         <Card className="shadow-lg">
           <CardHeader className="space-y-1">
             <CardTitle className="text-2xl font-bold text-center">Create Account</CardTitle>
-            <CardDescription className="text-center">Join Masix Foods and enjoy delicious meals</CardDescription>
+            <CardDescription className="text-center">Join MASIX Foods and shop premium instant soup mixes</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <form onSubmit={handleSubmit} className="space-y-4">
@@ -186,7 +186,7 @@ function SignUpForm() {
             </Button>
 
             <Button type="button" variant="ghost" className="w-full" asChild>
-              <Link href="/meals">Continue as Guest</Link>
+              <Link href="/menu">Continue as Guest</Link>
             </Button>
           </CardContent>
           <CardFooter className="flex justify-center">

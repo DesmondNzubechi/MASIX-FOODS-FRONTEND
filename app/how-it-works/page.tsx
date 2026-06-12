@@ -2,28 +2,29 @@ import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
 import { Button } from "@/components/ui/button"
 import Image from "next/image"
+import Link from "next/link"
 
 export default function HowItWorksPage() {
   const steps = [
     {
       number: 1,
-      title: "Choose Your Meal",
+      title: "Shop Your Favorite Mix",
       description:
-        "Browse through our extensive menu of delicious meals. From traditional favorites to modern fusion dishes, we have something for everyone. Select your preferred meal and customize it to your taste.",
+        "Browse our collection of premium instant Nigerian soup mixes—Egusi, Bitter Leaf, and Banga. Each pack is crafted with natural ingredients and no added preservatives, delivering authentic West African flavor you can trust.",
       icon: "/work1.png",
     },
     {
       number: 2,
-      title: "Wait for 30 Minutes",
+      title: "Add Palm Oil, Water & Protein",
       description:
-        "Once you place your order, our expert chefs get to work immediately. Your meal is prepared fresh with the finest ingredients. We ensure quality and taste in every dish we serve.",
+        "Once your order arrives, preparing your soup is simple. Add palm oil, water, and your preferred protein—fish, meat, or seafood—to the mix. Stir and simmer for a deeply satisfying, homemade-style soup in minutes.",
       icon: "/work2.png",
     },
     {
       number: 3,
-      title: "Enjoy & Share",
+      title: "Serve & Savor",
       description:
-        "Your hot, fresh meal arrives at your doorstep ready to enjoy. Share the experience with family and friends. Every bite is crafted to bring satisfaction and joy to your dining experience.",
+        "Pair your finished soup with fufu, pounded yam, rice, or your favorite side. Share the experience with family and friends—whether you're reconnecting with home or exploring African cuisine for the first time.",
       icon: "/work3.png",
     },
   ]
@@ -37,11 +38,11 @@ export default function HowItWorksPage() {
         <div className="container mx-auto px-4">
           <div className="text-center">
             <h1 className="text-4xl md:text-5xl font-bold mb-4">
-              How Masix <span className="text-accent">Foods</span> Works
+              How <span className="text-accent">MASIX</span> Works
             </h1>
             <p className="text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-              Getting your favorite meals delivered is simple and convenient. Follow these three easy steps to enjoy
-              premium quality food at your doorstep.
+              From shopping our soup mixes to serving a rich, traditional Nigerian meal at home—here's how easy it is to
+              bring authentic West African flavor to your kitchen.
             </p>
           </div>
         </div>
@@ -83,14 +84,16 @@ export default function HowItWorksPage() {
       <section className="py-16 bg-primary text-primary-foreground">
         <div className="container mx-auto px-4">
           <div className="max-w-3xl mx-auto text-center">
-            <h2 className="text-3xl md:text-4xl font-bold mb-6">Ready to Get Started?</h2>
+            <h2 className="text-3xl md:text-4xl font-bold mb-6">Ready to Taste the Difference?</h2>
             <p className="text-lg mb-8 text-primary-foreground/90 leading-relaxed">
-              Join thousands of satisfied customers who enjoy premium quality meals delivered fresh to their doorstep
-              every day.
+              Three iconic soups. One unforgettable experience. Shop our premium instant soup mixes and enjoy authentic
+              Nigerian flavor in minutes.
             </p>
-            <Button size="lg" className="bg-accent hover:bg-accent/90 text-white">
-              Order Your First Meal
-            </Button>
+            <Link href="/menu">
+              <Button size="lg" className="bg-accent hover:bg-accent/90 text-white">
+                Shop Soup Mixes
+              </Button>
+            </Link>
           </div>
         </div>
       </section>

@@ -139,7 +139,7 @@ export default function CheckoutPage() {
         // Order placed successfully
         toast({
           title: "Order placed successfully!",
-          description: "Your delicious meal will be delivered within 30 minutes.",
+          description: "Your order has been placed. We'll notify you when it ships.",
         })
 
         // Clear cart and redirect
@@ -176,10 +176,10 @@ export default function CheckoutPage() {
             </div>
             <h1 className="text-3xl font-bold mb-4">No Items to Checkout</h1>
             <p className="text-muted-foreground mb-8">
-              Your cart is empty. Add some delicious meals before proceeding to checkout.
+              Your cart is empty. Add some soup mixes before proceeding to checkout.
             </p>
             <Button onClick={() => router.push("/menu")} className="bg-accent hover:bg-accent/90">
-              Browse Menu
+              Shop Products
             </Button>
           </motion.div>
         </main>
@@ -437,7 +437,7 @@ export default function CheckoutPage() {
                           <div className="w-6 h-6 bg-primary rounded-full flex items-center justify-center flex-shrink-0">
                             <span className="text-primary-foreground text-xs">✓</span>
                           </div>
-                          <span className="text-sm">Estimated delivery: 30 minutes</span>
+                          <span className="text-sm">Estimated delivery: 2–5 business days</span>
                         </div>
                         <div className="flex items-center gap-2 text-sm">
                           <div className="w-6 h-6 bg-primary rounded-full flex items-center justify-center flex-shrink-0">

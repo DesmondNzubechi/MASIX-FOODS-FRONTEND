@@ -90,8 +90,8 @@ export default function ContactPage() {
             >
               <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-4 text-balance">Get in Touch</h1>
               <p className="text-lg md:text-xl text-primary-foreground/90 text-pretty">
-                We'd love to hear from you. Whether you have a question about our menu, need catering services, or just
-                want to say hello, we're here to help.
+                We'd love to hear from you. Whether you have a question about our soup mixes, need help with an order,
+                or want to explore partnership opportunities, we're here to help.
               </p>
             </motion.div>
           </div>
@@ -342,9 +342,9 @@ export default function ContactPage() {
               className="max-w-6xl mx-auto"
             >
               <div className="text-center mb-12">
-                <h2 className="text-3xl md:text-4xl font-bold text-primary mb-4">Visit Our Restaurant</h2>
+                <h2 className="text-3xl md:text-4xl font-bold text-primary mb-4">Find Us</h2>
                 <p className="text-lg text-muted-foreground max-w-2xl mx-auto text-pretty">
-                  Come experience authentic African cuisine in a warm and welcoming atmosphere.
+                  Visit our office or reach out—we're always happy to connect with customers and partners.
                 </p>
               </div>
 
@@ -380,12 +380,12 @@ export default function ContactPage() {
               transition={{ duration: 0.6 }}
               className="text-center max-w-3xl mx-auto"
             >
-              <h2 className="text-3xl md:text-4xl font-bold mb-4 text-balance">Ready to Order?</h2>
+              <h2 className="text-3xl md:text-4xl font-bold mb-4 text-balance">Ready to Shop?</h2>
               <p className="text-lg mb-8 text-accent-foreground/90 text-pretty">
-                Browse our delicious menu and place your order today for delivery or pickup.
+                Browse our premium instant soup mixes and bring authentic Nigerian flavor to your kitchen today.
               </p>
               <Button size="lg" className="bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg" asChild>
-                <a href="/meals">View Our Menu</a>
+                <a href="/menu">Shop Our Products</a>
               </Button>
             </motion.div>
           </div>

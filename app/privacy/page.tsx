@@ -36,7 +36,7 @@ export default function PrivacyPage() {
                 <p className="text-muted-foreground">
                   At Masix Foods, we are committed to protecting your privacy and ensuring the security of your personal
                   information. This Privacy Policy explains how we collect, use, disclose, and safeguard your
-                  information when you use our website and services.
+                  information when you shop for our instant soup mixes on our website.
                 </p>
               </section>
 

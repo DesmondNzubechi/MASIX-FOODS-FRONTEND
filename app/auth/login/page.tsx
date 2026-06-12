@@ -148,7 +148,7 @@ function LoginForm() {
             </Button>
 
             <Button type="button" variant="ghost" className="w-full" asChild>
-              <Link href="/meals">Continue as Guest</Link>
+              <Link href="/menu">Continue as Guest</Link>
             </Button>
           </CardContent>
           <CardFooter className="flex justify-center">

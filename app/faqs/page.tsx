@@ -10,62 +10,62 @@ import { Input } from "@/components/ui/input"
 
 const faqCategories = [
   {
-    category: "Orders & Delivery",
+    category: "Orders & Shipping",
     questions: [
       {
         question: "How do I place an order?",
         answer:
-          "You can place an order through our website by browsing our menu, adding items to your cart, and proceeding to checkout. You can order as a guest or create an account for faster checkout.",
+          "You can shop our instant soup mixes through our website by browsing products, adding items to your cart, and proceeding to checkout. You can order as a guest or create an account for faster checkout and order tracking.",
       },
       {
-        question: "What are your delivery hours?",
+        question: "What are your shipping hours?",
         answer:
-          "We deliver from 11:00 AM to 10:00 PM, seven days a week. Orders placed outside these hours will be scheduled for the next available delivery window.",
+          "Orders are processed Monday through Saturday. Orders placed outside business hours will be processed on the next business day. You will receive email updates when your order is confirmed and shipped.",
       },
       {
-        question: "How long does delivery take?",
+        question: "How long does shipping take?",
         answer:
-          "Standard delivery takes 30-45 minutes from the time your order is confirmed. During peak hours, delivery may take up to 60 minutes. You will receive real-time updates on your order status.",
+          "Standard shipping within Lagos typically takes 2–5 business days. Delivery times for other locations may vary based on your area. Estimated delivery windows are shown at checkout before you confirm your order.",
       },
       {
         question: "Do you offer same-day delivery?",
         answer:
-          "Yes, all orders placed during our operating hours are delivered the same day. We also offer scheduled delivery for future dates if you want to plan ahead.",
+          "Same-day delivery may be available for select locations within Lagos, subject to order time and stock availability. Check the delivery estimate shown at checkout for your specific address.",
       },
       {
         question: "What is your minimum order amount?",
         answer:
-          "Our minimum order amount is ₦2,500. This helps us maintain quality service and reasonable delivery fees for all customers.",
+          "Our minimum order amount is ₦2,500. This helps us maintain reliable shipping and quality service for all customers.",
       },
     ],
   },
   {
-    category: "Menu & Food",
+    category: "Products & Preparation",
     questions: [
       {
-        question: "Are your meals freshly prepared?",
+        question: "What products does MASIX offer?",
         answer:
-          "Yes, all our meals are freshly prepared daily using high-quality ingredients. We do not use pre-packaged or frozen meals. Each dish is cooked to order to ensure maximum freshness and flavor.",
+          "MASIX produces and sells premium instant Nigerian soup mixes. We currently offer Egusi Instant Soup Mix, Bitter Leaf Instant Soup Mix, and Banga Instant Soup Mix—each crafted with natural ingredients and no added preservatives.",
       },
       {
-        question: "Do you offer vegetarian options?",
+        question: "How do I prepare MASIX soup mixes at home?",
         answer:
-          "We have a dedicated vegetarian section in our menu with a variety of delicious plant-based meals including vegetable fried rice, mixed vegetable soup, and more.",
+          "Preparation is simple: add palm oil, water, and your preferred protein (fish, meat, or seafood) to the mix. Stir and simmer for a few minutes until you achieve a rich, homemade-style soup. Pair with fufu, pounded yam, rice, or your favorite side.",
       },
       {
-        question: "Can I customize my order?",
+        question: "Are MASIX products made with natural ingredients?",
         answer:
-          "Yes, you can customize your order by selecting portion sizes, adding extra proteins or vegetables, and including special instructions during checkout. We do our best to accommodate all reasonable requests.",
+          "Yes. All MASIX Instant Soup Mixes are crafted with natural ingredients and contain no added preservatives. Each variety delivers a unique, authentic taste—from the nutty richness of Egusi to the bold depth of Bitter Leaf and the savory palm fruit goodness of Banga.",
       },
       {
         question: "Do you cater to dietary restrictions?",
         answer:
-          "We offer options for various dietary needs including vegetarian meals. If you have specific allergies or dietary restrictions, please mention them in the special instructions when ordering, and we will do our best to accommodate.",
+          "Our soup mixes are designed for home preparation, so you control the protein and additions you use. If you have specific allergies or dietary restrictions, please review the ingredient list on each product page and contact us with any questions before ordering.",
       },
       {
-        question: "How do I know the ingredients in each meal?",
+        question: "How do I know the ingredients in each product?",
         answer:
-          "Each menu item includes a detailed description with main ingredients listed. If you have specific questions about ingredients or allergens, please contact our customer service team.",
+          "Each product page includes a detailed description with main ingredients listed. If you have specific questions about ingredients or allergens, please contact our customer service team at hello@masixfoods.com.",
       },
     ],
   },
@@ -78,9 +78,9 @@ const faqCategories = [
           "We accept all major payment methods including credit/debit cards, bank transfers, and mobile payment platforms like Paystack and Flutterwave. Payment is processed securely through our encrypted checkout system.",
       },
       {
-        question: "Are there any delivery fees?",
+        question: "Are there any shipping fees?",
         answer:
-          "Delivery fees vary based on your location and typically range from ₦500 to ₦1,500. The exact fee will be calculated and displayed at checkout before you confirm your order.",
+          "Shipping fees vary based on your location and typically range from ₦500 to ₦1,500. The exact fee will be calculated and displayed at checkout before you confirm your order.",
       },
       {
         question: "Do you offer discounts or promotions?",
@@ -90,7 +90,7 @@ const faqCategories = [
       {
         question: "Can I get a refund if I cancel my order?",
         answer:
-          "Orders can be cancelled within 5 minutes of placement for a full refund. After preparation has begun, cancellations may incur a partial charge. Contact customer service immediately if you need to cancel.",
+          "Orders can be cancelled before they are shipped for a full refund. Once an order has been dispatched, cancellations may not be possible. Contact customer service immediately if you need to cancel or request a refund.",
       },
     ],
   },
@@ -100,12 +100,12 @@ const faqCategories = [
       {
         question: "Do I need an account to order?",
         answer:
-          "No, you can order as a guest. However, creating an account allows you to save your delivery addresses, track order history, earn loyalty points, and enjoy faster checkout.",
+          "No, you can order as a guest. However, creating an account allows you to save your delivery addresses, track order history, manage favorites, and enjoy faster checkout.",
       },
       {
         question: "How do I track my order?",
         answer:
-          "Once your order is confirmed, you will receive a tracking link via email or SMS. You can also track your order in real-time through your account dashboard if you are logged in.",
+          "Once your order is confirmed, you will receive updates via email or SMS. You can also track your order status through your account dashboard if you are logged in.",
       },
       {
         question: "What if there is an issue with my order?",
@@ -149,7 +149,7 @@ export default function FAQsPage() {
         >
           <h1 className="mb-4 font-sans text-4xl font-bold text-foreground md:text-5xl">Frequently Asked Questions</h1>
           <p className="mx-auto max-w-2xl text-lg text-muted-foreground">
-            Find answers to common questions about our services, menu, delivery, and more.
+            Find answers to common questions about our soup mixes, ordering, shipping, and preparation.
           </p>
         </motion.div>
 

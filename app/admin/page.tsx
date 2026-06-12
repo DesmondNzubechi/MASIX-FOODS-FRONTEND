@@ -122,7 +122,7 @@ export default function AdminOverview() {
       {/* Header */}
       <div>
         <h1 className="text-3xl font-bold text-foreground">Dashboard Overview</h1>
-        <p className="text-muted-foreground mt-1">Welcome back! Here's what's happening with your restaurant today.</p>
+        <p className="text-muted-foreground mt-1">Welcome back! Here's what's happening with your store today.</p>
       </div>
 
       {/* Stats Grid */}

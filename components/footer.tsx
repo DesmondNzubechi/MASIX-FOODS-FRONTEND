@@ -19,7 +19,7 @@ export function Footer() {
               </span>
             </div>
             <p className="text-sm text-gray-400 leading-relaxed">
-              Premium quality meals delivered to your doorstep with maximum satisfaction guaranteed.
+              Premium instant Nigerian soup mixes—authentic West African flavor, natural ingredients, ready in minutes.
             </p>
           </div>
 
@@ -33,8 +33,8 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/meals" className="text-sm text-gray-400 hover:text-accent transition-colors">
-                  Our Meals
+                <Link href="/menu" className="text-sm text-gray-400 hover:text-accent transition-colors">
+                  Our Products
                 </Link>
               </li>
               <li>
@@ -80,7 +80,7 @@ export function Footer() {
           {/* Newsletter */}
           <div>
             <h3 className="font-semibold text-lg mb-4">Newsletter</h3>
-            <p className="text-sm text-gray-400 mb-4">Subscribe to get special offers and updates</p>
+            <p className="text-sm text-gray-400 mb-4">Subscribe for product updates, recipes, and special offers</p>
             <div className="flex gap-2">
               <Input
                 type="email"

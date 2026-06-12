@@ -43,8 +43,8 @@ export default function TermsPage() {
               <section className="mb-8">
                 <h2 className="mb-4 font-sans text-2xl font-semibold text-primary">2. Use of Service</h2>
                 <p className="mb-3 text-muted-foreground">
-                  Masix Foods provides an online food ordering and delivery platform. You agree to use our services only
-                  for lawful purposes and in accordance with these terms.
+                  Masix Foods provides an online platform for purchasing premium instant Nigerian soup mixes. You agree to
+                  use our services only for lawful purposes and in accordance with these terms.
                 </p>
                 <ul className="list-disc space-y-2 pl-6 text-muted-foreground">
                   <li>You must be at least 18 years old to place an order</li>
@@ -69,14 +69,14 @@ export default function TermsPage() {
               </section>
 
               <section className="mb-8">
-                <h2 className="mb-4 font-sans text-2xl font-semibold text-primary">4. Delivery</h2>
-                <p className="mb-3 text-muted-foreground">Our delivery service is subject to the following terms:</p>
+                <h2 className="mb-4 font-sans text-2xl font-semibold text-primary">4. Shipping & Delivery</h2>
+                <p className="mb-3 text-muted-foreground">Our product shipping service is subject to the following terms:</p>
                 <ul className="list-disc space-y-2 pl-6 text-muted-foreground">
                   <li>Delivery times are estimates and not guaranteed</li>
-                  <li>Delivery fees vary based on location and order value</li>
+                  <li>Shipping fees vary based on location and order value</li>
                   <li>You must be available to receive your order at the specified delivery address</li>
                   <li>We are not responsible for delays caused by circumstances beyond our control</li>
-                  <li>Risk of loss passes to you upon delivery</li>
+                  <li>Risk of loss passes to you upon delivery of packaged products</li>
                 </ul>
               </section>
 
@@ -84,8 +84,8 @@ export default function TermsPage() {
                 <h2 className="mb-4 font-sans text-2xl font-semibold text-primary">5. Cancellations and Refunds</h2>
                 <p className="mb-3 text-muted-foreground">Our cancellation and refund policy:</p>
                 <ul className="list-disc space-y-2 pl-6 text-muted-foreground">
-                  <li>Orders can be cancelled within 5 minutes of placement for a full refund</li>
-                  <li>After preparation begins, cancellations may incur charges</li>
+                  <li>Orders can be cancelled before shipment for a full refund</li>
+                  <li>Once shipped, cancellations may not be possible and returns are assessed case by case</li>
                   <li>Refunds for quality issues will be assessed on a case-by-case basis</li>
                   <li>Refunds will be processed within 5-7 business days</li>
                   <li>Contact customer service immediately if you need to cancel or request a refund</li>
@@ -93,11 +93,12 @@ export default function TermsPage() {
               </section>
 
               <section className="mb-8">
-                <h2 className="mb-4 font-sans text-2xl font-semibold text-primary">6. Food Safety and Allergies</h2>
+                <h2 className="mb-4 font-sans text-2xl font-semibold text-primary">6. Product Safety and Allergies</h2>
                 <p className="text-muted-foreground">
-                  While we take food safety seriously and prepare all meals with care, we cannot guarantee that our
-                  products are free from allergens. If you have food allergies or dietary restrictions, please inform us
-                  in your order notes. We are not liable for allergic reactions or food-related illnesses.
+                  While we take product safety seriously and craft all soup mixes with care, we cannot guarantee that our
+                  products are free from allergens. Each product page lists main ingredients. If you have food allergies
+                  or dietary restrictions, please review ingredient information carefully before purchasing. We are not
+                  liable for allergic reactions resulting from product use.
                 </p>
               </section>
 

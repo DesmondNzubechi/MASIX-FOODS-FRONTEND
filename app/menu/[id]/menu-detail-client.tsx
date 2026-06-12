@@ -66,7 +66,7 @@ export default function MenuDetailClient({ item }: { item: MenuItem }) {
           <Link href="/menu">
             <Button variant="ghost" className="gap-2">
               <ArrowLeft className="h-4 w-4" />
-              Back to Menu
+              Back to Shop
             </Button>
           </Link>
         </div>
@@ -234,11 +234,11 @@ export default function MenuDetailClient({ item }: { item: MenuItem }) {
                 {/* Special Note */}
                 <div>
                   <Label htmlFor="special-note" className="text-base font-semibold mb-3 block">
-                    Special Instructions (Optional)
+                    Order Note (Optional)
                   </Label>
                   <Textarea
                     id="special-note"
-                    placeholder="Any special requests or dietary requirements?"
+                    placeholder="Any notes for your order (e.g., gift message)?"
                     value={specialNote}
                     onChange={(e) => setSpecialNote(e.target.value)}
                     rows={3}
