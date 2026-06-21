@@ -2,6 +2,7 @@ import Link from "next/link"
 import { Facebook, Instagram, Twitter } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { FaTiktok } from "react-icons/fa6"
 
 export function Footer() {
   return (
@@ -89,17 +90,35 @@ export function Footer() {
               />
               <Button className="bg-accent hover:bg-accent/90 text-white">Subscribe</Button>
             </div>
-            <div className="flex gap-4 mt-6">
-              <Link href="#" className="text-gray-400 hover:text-accent transition-colors">
-                <Facebook className="w-5 h-5" />
-              </Link>
-              <Link href="#" className="text-gray-400 hover:text-accent transition-colors">
-                <Instagram className="w-5 h-5" />
-              </Link>
-              <Link href="#" className="text-gray-400 hover:text-accent transition-colors">
-                <Twitter className="w-5 h-5" />
-              </Link>
-            </div>
+             <div className="flex  mt-6 ">
+                                  <a
+                                    href="https://www.instagram.com/masixfoods?igsh=YjJtcjFuZXkwMnZw"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="bg-primary/10 hover:bg-primary hover:text-primary-foreground p-3 rounded-lg transition-colors"
+                                  >
+                                    <Instagram className="h-5 w-5" />
+                                    <span className="sr-only">Instagram</span>
+                                  </a>
+                                  <a
+                                    href="https://www.facebook.com/share/18z2jut5h4/?mibextid=wwXIfr"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="bg-primary/10 hover:bg-primary hover:text-primary-foreground p-3 rounded-lg transition-colors"
+                                  >
+                                    <Facebook className="h-5 w-5" />
+                                    <span className="sr-only">Facebook</span>
+                                  </a>
+                                  <a
+                                    href="https://www.tiktok.com/@masix_foods?_r=1&_t=ZS-97OCHXmFRzx"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="bg-primary/10 hover:bg-primary hover:text-primary-foreground p-3 rounded-lg transition-colors"
+                                  >
+                                    <FaTiktok className="h-5 w-5" />
+                                    <span className="sr-only">Tiktok</span>
+                                  </a>
+                                </div>
           </div>
         </div>
 

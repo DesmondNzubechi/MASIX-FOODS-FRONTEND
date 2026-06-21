@@ -322,7 +322,7 @@ export default function ContactPage() {
                         className="bg-primary/10 hover:bg-primary hover:text-primary-foreground p-3 rounded-lg transition-colors"
                       >
                         <FaTiktok className="h-6 w-6" />
-                        <span className="sr-only">Twitter</span>
+                        <span className="sr-only">Tiktok</span>
                       </a>
                     </div>
                   </CardContent>
