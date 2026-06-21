@@ -110,12 +110,12 @@ const faqCategories = [
       {
         question: "What if there is an issue with my order?",
         answer:
-          "If you experience any issues with your order, please contact our customer service team immediately at hello@masixfoods.com or call us at +234 916 100 1777 or +234 911 888 0021. We are committed to resolving all issues promptly.",
+          "If you experience any issues with your order, please contact our customer service team immediately at hello@masixfoods.com or call us at +2349161001777 or +2349118880021. We are committed to resolving all issues promptly.",
       },
       {
         question: "How do I contact customer support?",
         answer:
-          "You can reach our customer support team via email at hello@masixfoods.com, phone at +234 916 100 1777, +234 911 888 0021, or through the contact form on our website. We respond to all inquiries within 24 hours.",
+          "You can reach our customer support team via email at hello@masixfoods.com, phone at +2349161001777, +2349118880021, or through the contact form on our website. We respond to all inquiries within 24 hours.",
       },
     ],
   },

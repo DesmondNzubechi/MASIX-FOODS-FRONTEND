@@ -216,7 +216,7 @@ export default function PrivacyPage() {
                 </p>
                 <div className="mt-4 text-muted-foreground">
                   <p>Email: hello@masixfoods.com</p>
-                  <p>Phone:  +234 916 100 1777 or +234 911 888 0021</p>
+                  <p>Phone:  +2349161001777 or +2349118880021</p>
                   <p>Address: Road 25, House Q107B, Victoria Garden City, Lekki, Lagos, Nigeria</p>
                 </div>
               </section>

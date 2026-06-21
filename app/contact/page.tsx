@@ -154,7 +154,7 @@ export default function ContactPage() {
                             id="phone"
                             name="phone"
                             type="tel"
-                            placeholder="+234 911 888 0021"
+                            placeholder="+2349118880021"
                             value={formData.phone}
                             onChange={handleChange}
                             required
@@ -268,7 +268,7 @@ export default function ContactPage() {
                       <div>
                         <h3 className="font-semibold text-lg mb-1">Phone</h3>
                         <p className="text-muted-foreground">
-                          +234 916 100 1777 or +234 911 888 0021
+                          +2349161001777 or +2349118880021
                           <br />
                           Mon-Sat: 9:00 AM - 9:00 PM
                         </p>

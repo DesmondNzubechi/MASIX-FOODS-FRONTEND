@@ -286,7 +286,7 @@ export function Header() {
                   <div className="space-y-3">
                     <div className="flex items-center gap-3 text-sm text-muted-foreground">
                       <Phone className="h-4 w-4" />
-                      <span>+2348037957103</span>
+                      <span>+2349161001777</span>
                     </div>
                     <div className="flex items-center gap-3 text-sm text-muted-foreground">
                       <Mail className="h-4 w-4" />
@@ -294,7 +294,7 @@ export function Header() {
                     </div>
                     <div className="flex items-center gap-3 text-sm text-muted-foreground">
                       <MapPin className="h-4 w-4" />
-                      <span>plot94, Providence Street, Lekki Scheme 1, Lagos, Nigeria</span>
+                      <span>Road 25, House Q107B, Victoria Garden City, Lekki, Lagos, Nigeria.</span>
                     </div>
                   </div>
                 </div>
@@ -303,7 +303,7 @@ export function Header() {
                 {!isAuthenticated ? (
                   <div className="space-y-3">
                     <Link href="/auth/login" onClick={() => setShowMobileMenu(false)}>
-                      <Button variant="outline" className="w-full gap-2">
+                      <Button variant="outline" className="w-full mb-2  gap-2">
                         <User className="h-4 w-4" />
                         Login
                       </Button>
