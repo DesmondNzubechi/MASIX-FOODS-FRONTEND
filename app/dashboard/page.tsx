@@ -184,11 +184,11 @@ export default function DashboardPage() {
                 <p className="text-muted-foreground">{user?.email}</p>
                 <div className="flex items-center gap-2 mt-2">
                   <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${
-                    user?.emailVerified 
+                    user?.isEmailVerified 
                       ? 'bg-green-100 text-green-700' 
                       : 'bg-yellow-100 text-yellow-700'
                   }`}>
-                    {user?.emailVerified ? (
+                    {user?.isEmailVerified ? (
                       <>
                         <CheckCircle className="h-3 w-3" />
                         Email Verified

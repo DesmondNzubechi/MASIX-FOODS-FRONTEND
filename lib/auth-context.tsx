@@ -1,7 +1,8 @@
 "use client"
 
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react'
-import { User, authApi, isAuthenticated } from '@/lib/api/auth'
+import { authApi } from '@/lib/api/auth'
+import { User } from './types/auth'
 import { ConfirmationModal } from '@/components/ui/confirmation-modal'
 
 interface AuthContextType {

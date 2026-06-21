@@ -19,7 +19,7 @@ export default function PrivacyPage() {
           className="mb-12 text-center"
         >
           <h1 className="mb-4 font-sans text-4xl font-bold text-foreground md:text-5xl">Privacy Policy</h1>
-          <p className="mx-auto max-w-2xl text-lg text-muted-foreground">Last updated: January 2025</p>
+          <p className="mx-auto max-w-2xl text-lg text-muted-foreground">Last updated: January 2026</p>
         </motion.div>
 
         {/* Content */}
@@ -216,8 +216,8 @@ export default function PrivacyPage() {
                 </p>
                 <div className="mt-4 text-muted-foreground">
                   <p>Email: hello@masixfoods.com</p>
-                  <p>Phone: +2348037957103</p>
-                  <p>Address: plot94, Providence Street, Lekki Scheme 1, Lagos, Nigeria</p>
+                  <p>Phone:  +234 916 100 1777 or +234 911 888 0021</p>
+                  <p>Address: Road 25, House Q107B, Victoria Garden City, Lekki, Lagos, Nigeria</p>
                 </div>
               </section>
             </CardContent>

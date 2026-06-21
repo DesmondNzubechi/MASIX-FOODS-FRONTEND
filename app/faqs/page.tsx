@@ -7,7 +7,7 @@ import Footer from "@/components/footer"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 import { Search } from "lucide-react"
 import { Input } from "@/components/ui/input"
-
+ 
 const faqCategories = [
   {
     category: "Orders & Shipping",
@@ -35,7 +35,7 @@ const faqCategories = [
       {
         question: "What is your minimum order amount?",
         answer:
-          "Our minimum order amount is ₦2,500. This helps us maintain reliable shipping and quality service for all customers.",
+          "Our minimum order amount is ₦6,500. This helps us maintain reliable shipping and quality service for all customers.",
       },
     ],
   },
@@ -80,7 +80,7 @@ const faqCategories = [
       {
         question: "Are there any shipping fees?",
         answer:
-          "Shipping fees vary based on your location and typically range from ₦500 to ₦1,500. The exact fee will be calculated and displayed at checkout before you confirm your order.",
+          "Shipping fees vary based on your location. The exact fee will be calculated and displayed at checkout before you confirm your order.",
       },
       {
         question: "Do you offer discounts or promotions?",
@@ -110,12 +110,12 @@ const faqCategories = [
       {
         question: "What if there is an issue with my order?",
         answer:
-          "If you experience any issues with your order, please contact our customer service team immediately at hello@masixfoods.com or call us at +2348037957103. We are committed to resolving all issues promptly.",
+          "If you experience any issues with your order, please contact our customer service team immediately at hello@masixfoods.com or call us at +234 916 100 1777 or +234 911 888 0021. We are committed to resolving all issues promptly.",
       },
       {
         question: "How do I contact customer support?",
         answer:
-          "You can reach our customer support team via email at hello@masixfoods.com, phone at +2348037957103, or through the contact form on our website. We respond to all inquiries within 24 hours.",
+          "You can reach our customer support team via email at hello@masixfoods.com, phone at +234 916 100 1777, +234 911 888 0021, or through the contact form on our website. We respond to all inquiries within 24 hours.",
       },
     ],
   },

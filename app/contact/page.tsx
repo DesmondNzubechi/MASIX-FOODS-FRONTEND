@@ -3,6 +3,7 @@
 import type React from "react"
 
 import { useState } from "react"
+import {FaTiktok }from "react-icons/fa6"
 import { motion } from "framer-motion"
 import { MapPin, Phone, Mail, Instagram, Facebook, Twitter, Send, Loader2 } from "lucide-react"
 import Header from "@/components/header"
@@ -153,7 +154,7 @@ export default function ContactPage() {
                             id="phone"
                             name="phone"
                             type="tel"
-                            placeholder="+2348037957103"
+                            placeholder="+234 911 888 0021"
                             value={formData.phone}
                             onChange={handleChange}
                             required
@@ -253,7 +254,7 @@ export default function ContactPage() {
                       <div>
                         <h3 className="font-semibold text-lg mb-1">Address</h3>
                         <p className="text-muted-foreground">
-                          Plot94, Providence Street, Lekki Scheme 1
+                         Road 25, House Q107B, Victoria Garden City, Lekki,
                           <br />
                           Lagos, Nigeria
                         </p>
@@ -267,7 +268,7 @@ export default function ContactPage() {
                       <div>
                         <h3 className="font-semibold text-lg mb-1">Phone</h3>
                         <p className="text-muted-foreground">
-                          +2348037957103
+                          +234 916 100 1777 or +234 911 888 0021
                           <br />
                           Mon-Sat: 9:00 AM - 9:00 PM
                         </p>
@@ -297,7 +298,7 @@ export default function ContactPage() {
                   <CardContent>
                     <div className="flex gap-4">
                       <a
-                        href="https://instagram.com"
+                        href="https://www.instagram.com/masixfoods?igsh=YjJtcjFuZXkwMnZw"
                         target="_blank"
                         rel="noopener noreferrer"
                         className="bg-primary/10 hover:bg-primary hover:text-primary-foreground p-3 rounded-lg transition-colors"
@@ -306,7 +307,7 @@ export default function ContactPage() {
                         <span className="sr-only">Instagram</span>
                       </a>
                       <a
-                        href="https://facebook.com"
+                        href="https://www.facebook.com/share/18z2jut5h4/?mibextid=wwXIfr"
                         target="_blank"
                         rel="noopener noreferrer"
                         className="bg-primary/10 hover:bg-primary hover:text-primary-foreground p-3 rounded-lg transition-colors"
@@ -315,12 +316,12 @@ export default function ContactPage() {
                         <span className="sr-only">Facebook</span>
                       </a>
                       <a
-                        href="https://twitter.com"
+                        href="https://www.tiktok.com/@masix_foods?_r=1&_t=ZS-97OCHXmFRzx"
                         target="_blank"
                         rel="noopener noreferrer"
                         className="bg-primary/10 hover:bg-primary hover:text-primary-foreground p-3 rounded-lg transition-colors"
                       >
-                        <Twitter className="h-6 w-6" />
+                        <FaTiktok className="h-6 w-6" />
                         <span className="sr-only">Twitter</span>
                       </a>
                     </div>
@@ -352,7 +353,7 @@ export default function ContactPage() {
                 <CardContent className="p-0">
                   <div className="relative w-full h-[400px] md:h-[500px] bg-muted">
                     {/* Embedded Google Map */}
-                    <iframe
+                    {/* <iframe
                       src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3964.7276583429!2d3.3792057!3d6.4281395!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x103b8b2ae68280c1%3A0xdc9e87a367c3d9cb!2sLagos%2C%20Nigeria!5e0!3m2!1sen!2sus!4v1234567890123!5m2!1sen!2sus"
                       width="100%"
                       height="100%"
@@ -362,7 +363,9 @@ export default function ContactPage() {
                       referrerPolicy="no-referrer-when-downgrade"
                       title="Masix Foods Location"
                       className="rounded-lg"
-                    />
+                    /> */}
+
+                    <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d15857.806516421824!2d3.533942076200771!3d6.46432746787162!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x103bf721314171ef%3A0x23e9806babc0cb0c!2sVictoria%20garden%20City%2C%20Lekki%20106104%2C%20Lagos%2C%20Nigeria!5e0!3m2!1sen!2sus!4v1782024260967!5m2!1sen!2sus" width="100%" height="100%" style={{border:0}} allowFullScreen loading="lazy" referrerPolicy="no-referrer-when-downgrade"></iframe>
                   </div>
                 </CardContent>
               </Card>
