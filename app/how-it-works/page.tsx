@@ -128,7 +128,7 @@ export default function HowItWorksPage() {
       title: "Crafted From Authentic Ingredients",
       description:
         "Our soup mixes are made with carefully selected ingredients inspired by traditional Nigerian cooking. From premium melon seeds for Egusi, to fresh bitter leaf and palm fruit goodness for Banga, every pack is designed to deliver authentic flavor.",
-      image: "/how it works image 1.png",
+      image: "/How it works image 1.png",
     },
     {
       number: "2",
